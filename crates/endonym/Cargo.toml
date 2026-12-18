@@ -1,0 +1,74 @@
+[package]
+name = "endonym"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Parses BCP 47 language tags (RFC 5646), validates and canonicalizes them against the IANA Language Subtag Registry, reads the Unicode -u- and -t- extensions, and matches them against RFC 4647 language ranges for Accept-Language negotiation. It is no_std and panic-free, with compile-time checked macros."
+documentation = "https://docs.rs/endonym"
+readme = "README.md"
+repository.workspace = true
+license.workspace = true
+keywords = ["bcp47", "language-tag", "locale", "i18n", "rfc5646"]
+categories = ["internationalization", "localization", "parser-implementations", "no-std"]
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[dependencies]
+bon = { version = "3.11.0", default-features = false, features = ["alloc"] }
+derive_more = { version = "2.1.1", default-features = false, features = ["as_ref", "debug", "display", "from", "into"] }
+endonym-grammar.workspace = true
+endonym-macros = { workspace = true, optional = true }
+jiff = { version = "1.1.1", default-features = false, optional = true }
+ref-cast = "1.0.27"
+serde = { version = "1.0.230", default-features = false, features = ["alloc"], optional = true }
+smol_str = { version = "0.3.7", default-features = false }
+strum = { version = "0.28.0", default-features = false, features = ["derive"], optional = true }
+thiserror = { version = "2.0.21", default-features = false }
+tinystr = { version = "0.8.5", default-features = false }
+
+[features]
+# The IANA Language Subtag Registry loaded at runtime, and validity, advice and the canonical and extlang forms against it; records carry dates but no free text.
+registry = ["dep:jiff", "dep:strum"]
+# The registry of the File-Date the release names, compiled into the crate as static tables.
+bundled-registry = ["registry"]
+# The macros tag!, basic_range! and extended_range!, which check a tag or a range written in the source when the program compiles.
+macros = ["dep:endonym-macros"]
+# The registry records' Description and Comments fields, which make up most of the bundled tables.
+registry-descriptions = ["registry"]
+# A tag or a range serialises as its text and deserialises through the parser, into any storage that deserialises from a string; a subtag value serialises as its text too.
+serde = ["dep:serde", "smol_str/serde"]
+
+[dev-dependencies]
+anyhow = "1.0.105"
+compact_str = { version = "0.10.0", default-features = false }
+criterion = { version = "0.8.2", default-features = false, features = ["cargo_bench_support"] }
+indexmap = "2.15.0"
+langtag = "1.1.0"
+language-tags = "0.3.2"
+oxilangtag = "0.1.6"
+proptest = { version = "1.12.0", default-features = false, features = ["std"] }
+serde_json = "1.0.157"
+trybuild = "1.0.128"
+
+[[test]]
+name = "macros"
+path = "tests/macros/main.rs"
+required-features = ["macros"]
+
+[[test]]
+name = "registry"
+path = "tests/registry/main.rs"
+required-features = ["bundled-registry"]
+
+# The registry corpus and the canonical form need the bundled registry.
+[[bench]]
+name = "speed"
+path = "benches/speed/main.rs"
+harness = false
+required-features = ["bundled-registry"]
+
+[lints]
+workspace = true

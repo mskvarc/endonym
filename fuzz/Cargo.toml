@@ -1,0 +1,108 @@
+[package]
+name = "endonym-fuzz"
+version = "0.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+endonym = { path = "../crates/endonym", features = ["bundled-registry", "macros", "registry-descriptions"] }
+endonym-grammar = { path = "../crates/endonym-grammar" }
+langtag = "1.1.0"
+libfuzzer-sys = "0.4.13"
+oxilangtag = "0.1.6"
+
+[[bin]]
+name = "canonical_form"
+path = "fuzz_targets/canonical_form.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "differential"
+path = "fuzz_targets/differential.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "forged_parts"
+path = "fuzz_targets/forged_parts.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "language_tag"
+path = "fuzz_targets/language_tag.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ranges"
+path = "fuzz_targets/ranges.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "record_jar"
+path = "fuzz_targets/record_jar.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "tag_accessors"
+path = "fuzz_targets/tag_accessors.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
+members = ["."]
+
+[lints.rust]
+missing_docs = "deny"
+unreachable_pub = "deny"
+unsafe_code = "forbid"
+unused_qualifications = "deny"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+absolute_paths = "deny"
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+arc_with_non_send_sync = "deny"
+await_holding_lock = "deny"
+branches_sharing_code = "warn"
+cast_possible_truncation = "deny"
+cast_possible_wrap = "deny"
+cast_sign_loss = "deny"
+cloned_instead_of_copied = "warn"
+disallowed_methods = "deny"
+expect_used = "deny"
+future_not_send = "deny"
+get_unwrap = "deny"
+indexing_slicing = "deny"
+map_unwrap_or = "deny"
+missing_const_for_fn = "warn"
+missing_docs_in_private_items = "deny"
+needless_collect = "warn"
+panic = "deny"
+redundant_clone = "warn"
+string_slice = "deny"
+todo = "deny"
+unimplemented = "deny"
+unnecessary_self_imports = "warn"
+unreachable = "deny"
+unwrap_used = "deny"
+used_underscore_binding = "warn"
+wildcard_dependencies = "deny"
+wildcard_enum_match_arm = "deny"
+wildcard_imports = "deny"

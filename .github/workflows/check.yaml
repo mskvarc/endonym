@@ -1,0 +1,36 @@
+name: check
+
+# Dependabot opens a pull request for every update. Its pull requests run the tests, which also compare the compiler's
+# output with the trybuild cases; clippy and rustdoc, whose new lints a toolchain update brings; and the MSRV check,
+# which a dependency raising its own minimum fails. The full set of checks runs on main once the update is merged.
+on:
+  pull_request:
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: cargo test, clippy, doc and the msrv
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Install pinned toolchain
+        run: rustup toolchain install --profile minimal
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          save-if: false
+      - run: cargo test --workspace --all-features --locked
+      - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+      - run: cargo doc --workspace --no-deps --all-features --locked
+        env:
+          RUSTDOCFLAGS: -D warnings
+      - name: Install the msrv toolchain
+        run: rustup toolchain install 1.89.0 --profile minimal
+      - run: cargo +1.89.0 check --package endonym --package endonym-grammar --package endonym-macros --no-default-features --locked
+      - run: cargo +1.89.0 check --workspace --all-features --locked

@@ -1,0 +1,11 @@
+error: not a well-formed extended language range: invalid character '*' at byte 3
+ --> tests/macros/compile_fail/malformed_ranges.rs:2:46
+  |
+2 |     let _extended = endonym::extended_range!("de-*x");
+  |                                              ^^^^^^^
+
+error: not a well-formed basic language range: wildcard in a basic range of more than one subtag at byte 3
+ --> tests/macros/compile_fail/malformed_ranges.rs:3:40
+  |
+3 |     let _basic = endonym::basic_range!("de-*");
+  |                                        ^^^^^^

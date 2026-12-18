@@ -1,0 +1,11 @@
+allow-expect-in-tests = true
+allow-indexing-slicing-in-tests = true
+allow-panic-in-tests = true
+allow-unwrap-in-tests = true
+# Subtags and the registry's names are ASCII, and Unicode case mapping allocates and can change their length.
+disallowed-methods = [
+    { path = "str::to_lowercase", reason = "subtags are ASCII, so use to_ascii_lowercase" },
+    { path = "str::to_uppercase", reason = "subtags are ASCII, so use to_ascii_uppercase" },
+    { path = "char::to_lowercase", reason = "subtags are ASCII, so use to_ascii_lowercase" },
+    { path = "char::to_uppercase", reason = "subtags are ASCII, so use to_ascii_uppercase" },
+]

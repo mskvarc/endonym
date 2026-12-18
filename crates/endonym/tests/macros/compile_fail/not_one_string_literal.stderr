@@ -1,0 +1,31 @@
+error: expected one string literal, such as `"en-GB"`
+ --> tests/macros/compile_fail/not_one_string_literal.rs:2:30
+  |
+2 |     let _tag = endonym::tag!(name);
+  |                              ^^^^
+
+error: expected one string literal, such as `"de-CH"`
+ --> tests/macros/compile_fail/not_one_string_literal.rs:3:40
+  |
+3 |     let _basic = endonym::basic_range!(concat!("de", "-CH"));
+  |                                        ^^^^^^
+
+error: expected one string literal, such as `"de-*-CH"`
+ --> tests/macros/compile_fail/not_one_string_literal.rs:4:21
+  |
+4 |     let _extended = endonym::extended_range!();
+  |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: this error originates in the macro `endonym::extended_range` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: expected one string literal, such as `"en-GB"`
+ --> tests/macros/compile_fail/not_one_string_literal.rs:5:34
+  |
+5 |     let _two = endonym::tag!("en", "GB");
+  |                                  ^
+
+error: unexpected suffix `suffix` on the string literal
+ --> tests/macros/compile_fail/not_one_string_literal.rs:6:35
+  |
+6 |     let _suffixed = endonym::tag!("en-GB"suffix);
+  |                                   ^^^^^^^^^^^^^

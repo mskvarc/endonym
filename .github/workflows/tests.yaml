@@ -1,0 +1,37 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_PROFILE_DEV_DEBUG: line-tables-only
+  CARGO_PROFILE_TEST_DEBUG: line-tables-only
+
+# A Dependabot pull request runs the quick check in check.yaml instead.
+jobs:
+  test:
+    name: cargo test
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Install pinned toolchain
+        run: rustup toolchain install --profile minimal
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: cargo test --workspace --all-features --locked
+      # The bundled tables without the descriptions, the build most callers of the registry get; the doc tests need
+      # every feature, and the generator turns on registry-descriptions, so the library and integration tests run.
+      - run: cargo test --package endonym --no-default-features --features bundled-registry,macros,serde --lib --tests --locked
+      # No features, the build every caller starts from; its doc tests catch an example outside a feature that uses one.
+      - run: cargo test --package endonym --no-default-features --locked

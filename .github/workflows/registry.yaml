@@ -1,0 +1,166 @@
+name: registry
+
+# Compares the registry IANA publishes with the bundled copy every week, and opens a draft pull request that bundles a
+# newer one with the tables generated from it. The File-Date the docs and tests name, the record counts the tests pin
+# and any change the new records call for are left to the maintainer, as docs/registry-updates.md describes. A pull
+# request opened with the workflow's token starts no workflow, so its checks run once the maintainer pushes to it.
+on:
+  schedule:
+    - cron: "43 5 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: registry
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # Runs the generator on the downloaded text with a read-only token, so code built from a dependency never shares a
+  # job with the token that pushes.
+  generate:
+    name: generate the tables of a newer registry
+    # The pull request bundles the registry into the default branch, so the patch is made against it.
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    outputs:
+      file-date: ${{ steps.compare.outputs.file-date }}
+      bundled-file-date: ${{ steps.compare.outputs.bundled-file-date }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Download the registry
+        run: >-
+          curl --fail --silent --show-error --location --retry 3 --user-agent 'endonym-registry-workflow'
+          --output "${RUNNER_TEMP}/language-subtag-registry"
+          'https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry'
+      # A download that is not newer than the bundled copy, or whose branch exists already, ends the run here.
+      - name: Compare it with the bundled copy
+        id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          downloaded="${RUNNER_TEMP}/language-subtag-registry"
+          bundled=data/language-subtag-registry.txt
+          if cmp --silent "${downloaded}" "${bundled}"; then
+            echo "The bundled registry is current."
+            exit 0
+          fi
+          file_date() {
+            head --lines=1 "$1" | tr --delete '\r' | sed --quiet --regexp-extended 's/^File-Date: ([0-9]{4}-[0-9]{2}-[0-9]{2})$/\1/p'
+          }
+          new="$(file_date "${downloaded}")"
+          current="$(file_date "${bundled}")"
+          if [[ -z "${new}" ]]; then
+            echo "::error::The downloaded registry does not start with a File-Date record."
+            exit 1
+          fi
+          if [[ ! "${new}" > "${current}" ]]; then
+            echo "::warning::The downloaded registry of File-Date ${new} differs from the bundled one of ${current} but is not newer."
+            exit 0
+          fi
+          branches="$(gh api "repos/${GITHUB_REPOSITORY}/git/matching-refs/heads/registry/${new}" --jq 'length')"
+          if [[ "${branches}" != "0" ]]; then
+            echo "The branch registry/${new} exists already."
+            exit 0
+          fi
+          cp "${downloaded}" "${bundled}"
+          echo "file-date=${new}" >> "${GITHUB_OUTPUT}"
+          echo "bundled-file-date=${current}" >> "${GITHUB_OUTPUT}"
+      - name: Install pinned toolchain
+        if: steps.compare.outputs.file-date != ''
+        run: rustup toolchain install --profile minimal
+      # The generator loads the file with the crate's own loader, so a text that breaks the registry format fails here.
+      - name: Generate the tables
+        if: steps.compare.outputs.file-date != ''
+        run: cargo run --package endonym-registry-generator --locked
+      - name: Write the change as a patch
+        if: steps.compare.outputs.file-date != ''
+        run: |
+          set -euo pipefail
+          git add --all -- data/language-subtag-registry.txt crates/endonym/src/registry/generated
+          git diff --cached --binary > "${RUNNER_TEMP}/registry.patch"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.compare.outputs.file-date != ''
+        with:
+          name: registry
+          path: ${{ runner.temp }}/registry.patch
+          if-no-files-found: error
+          retention-days: 7
+
+  # Builds nothing, and accepts a patch only when it touches the data file and the generated tables alone.
+  pull-request:
+    name: open the pull request
+    needs: generate
+    if: needs.generate.outputs.file-date != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      FILE_DATE: ${{ needs.generate.outputs.file-date }}
+      BUNDLED_FILE_DATE: ${{ needs.generate.outputs.bundled-file-date }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: registry
+          path: ${{ runner.temp }}/registry
+      - name: Apply the patch
+        run: |
+          set -euo pipefail
+          date_pattern='^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+          if [[ ! "${FILE_DATE}" =~ ${date_pattern} || ! "${BUNDLED_FILE_DATE}" =~ ${date_pattern} ]]; then
+            echo "::error::The generate job passed a File-Date that is not a date."
+            exit 1
+          fi
+          patch="${RUNNER_TEMP}/registry/registry.patch"
+          while IFS=$'\t' read -r _ _ path; do
+            case "${path}" in
+              data/language-subtag-registry.txt | crates/endonym/src/registry/generated/*.rs) ;;
+              *)
+                echo "::error::The patch touches ${path}, outside the data file and the generated tables."
+                exit 1
+                ;;
+            esac
+          done < <(git apply --numstat "${patch}")
+          git apply --index "${patch}"
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch --create "registry/${FILE_DATE}"
+          git commit --message "chore(registry): bundle the language subtag registry of ${FILE_DATE}"
+          git push origin "registry/${FILE_DATE}"
+      - name: Open the draft pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # One list entry with the number of `field` lines the new file adds, followed by `note`.
+          added_field() {
+            local count
+            count="$(git diff HEAD~1 --unified=0 -- data/language-subtag-registry.txt | grep --count "^+$1: " || true)"
+            printf -- "- \`%s\`: %s%s\n" "$1" "${count}" "$2"
+          }
+          body="${RUNNER_TEMP}/body.md"
+          {
+            printf 'Bundles the IANA Language Subtag Registry of File-Date %s in place of %s, downloaded byte for byte, with the tables generated from it. The generator loaded the new file, so it keeps the registry format.\n\n' "${FILE_DATE}" "${BUNDLED_FILE_DATE}"
+            printf '## Fields the new file adds\n\n'
+            added_field Added ', one per new record'
+            added_field Deprecated ''
+            added_field Preferred-Value ''
+            added_field Prefix ''
+            printf '\n## Left to do, as docs/registry-updates.md describes\n\n'
+            printf -- '- [ ] Review the new and deprecated records, the new preferred values and the new Prefix fields. A new kind of value can call for a change to canonical form or advice, released as a change of its own.\n'
+            printf -- '- [ ] Replace the File-Date %s wherever the docs, tests and benchmarks name the bundled registry, and update the record counts the tests pin.\n' "${BUNDLED_FILE_DATE}"
+            printf -- '- [ ] Run every check of CONTRIBUTING.md.\n\n'
+            printf 'The checks start with the first commit pushed to this branch, because a pull request opened with a workflow token starts no workflow.\n'
+          } > "${body}"
+          gh pr create --draft --base "${DEFAULT_BRANCH}" --head "registry/${FILE_DATE}" \
+            --title "chore(registry): bundle the language subtag registry of ${FILE_DATE}" --body-file "${body}"

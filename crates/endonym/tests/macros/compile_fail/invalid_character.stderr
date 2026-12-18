@@ -1,0 +1,5 @@
+error: not a well-formed language tag: invalid character '_' at byte 2
+ --> tests/macros/compile_fail/invalid_character.rs:2:30
+  |
+2 |     let _tag = endonym::tag!("en_GB");
+  |                              ^^^^^^^

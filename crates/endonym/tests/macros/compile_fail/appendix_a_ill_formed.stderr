@@ -1,0 +1,11 @@
+error: not a well-formed language tag: expected a variant subtag, an extension singleton, the private use singleton `x` or the end of the input at byte 7
+ --> tests/macros/compile_fail/appendix_a_ill_formed.rs:2:38
+  |
+2 |     let _two_regions = endonym::tag!("de-419-DE");
+  |                                      ^^^^^^^^^^^
+
+error: not a well-formed language tag: expected a language subtag or the private use singleton `x` at byte 0
+ --> tests/macros/compile_fail/appendix_a_ill_formed.rs:3:42
+  |
+3 |     let _singleton_first = endonym::tag!("a-DE");
+  |                                          ^^^^^^

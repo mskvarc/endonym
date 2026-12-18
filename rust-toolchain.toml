@@ -1,0 +1,4 @@
+# Stable, so the published crates never depend on a nightly-only behaviour. rustfmt runs on nightly (`cargo +nightly fmt`) for its unstable import options.
+[toolchain]
+channel = "1.100.1"
+components = ["clippy"]

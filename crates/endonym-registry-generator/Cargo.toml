@@ -1,0 +1,23 @@
+[package]
+name = "endonym-registry-generator"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Writes the static registry tables of endonym from the IANA Language Subtag Registry"
+repository.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+anyhow = "1.0.105"
+endonym = { workspace = true, features = ["registry-descriptions"] }
+endonym-grammar.workspace = true
+jiff = { version = "1.1.1", default-features = false }
+thiserror = "2.0.21"
+
+# The tests compare the bundled tables with the data file; the generator itself builds without them, so it can rewrite tables that no longer compile.
+[dev-dependencies]
+endonym = { workspace = true, features = ["bundled-registry", "registry-descriptions"] }
+
+[lints]
+workspace = true

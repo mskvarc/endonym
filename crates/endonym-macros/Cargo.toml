@@ -1,0 +1,30 @@
+[package]
+name = "endonym-macros"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Compile-time checked BCP 47 language tags and language ranges for endonym"
+documentation = "https://docs.rs/endonym-macros"
+readme = "README.md"
+repository.workspace = true
+license.workspace = true
+keywords = ["bcp47", "rfc5646", "language-tag", "macro"]
+categories = ["internationalization"]
+
+[lib]
+proc-macro = true
+
+[dependencies]
+endonym-grammar.workspace = true
+proc-macro2 = "1.0.107"
+quote = { version = "1.0.47", default-features = false }
+syn = { version = "3.0.10", default-features = false, features = ["parsing"] }
+
+[dev-dependencies]
+anyhow = "1.0.105"
+proptest = { version = "1.12.0", default-features = false, features = ["std"] }
+syn = { version = "3.0.10", default-features = false, features = ["full", "parsing"] }
+
+[lints]
+workspace = true
