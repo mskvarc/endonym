@@ -216,9 +216,7 @@ impl<'a> RecordReader<'a> {
     /// [`LoadError::MissingField`] without a `Type` field, [`LoadError::UnknownType`] for a value other than the seven RFC 5646 section 3.1.3 names.
     pub(crate) fn record_type(&self) -> Result<RecordType, LoadError> {
         let body = self.required(FieldName::Type)?.body();
-        body.as_str()
-            .parse()
-            .map_err(|_: strum::ParseError| LoadError::UnknownType { offset: body.offset() })
+        RecordType::spelled(body.as_str()).ok_or(LoadError::UnknownType { offset: body.offset() })
     }
 }
 

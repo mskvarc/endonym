@@ -1,6 +1,6 @@
 //! The scope of a primary or extended language subtag.
 
-use strum::{Display, IntoStaticStr};
+use core::fmt::{self, Display, Formatter};
 
 /// What kind of language code a primary or extended language subtag is under ISO 639 (RFC 5646 section 3.1.11), from its record's `Scope` field.
 ///
@@ -19,8 +19,7 @@ use strum::{Display, IntoStaticStr};
 /// assert_eq!(Scope::PrivateUse.to_string(), "private-use");
 /// # Ok::<(), anyhow::Error>(())
 /// ```
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Display, IntoStaticStr)]
-#[strum(serialize_all = "kebab-case")]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum Scope {
     /// An individual language, as most are; the record has no `Scope` field.
     #[default]
@@ -41,8 +40,14 @@ impl Scope {
 
     /// The value as the registry spells it; `individual` for an individual language.
     #[must_use]
-    pub fn as_str(self) -> &'static str {
-        self.into()
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Scope::Individual => "individual",
+            Scope::Macrolanguage => "macrolanguage",
+            Scope::Collection => "collection",
+            Scope::Special => "special",
+            Scope::PrivateUse => "private-use",
+        }
     }
 
     /// The scope a `Scope` field spells exactly as `value`; `None` for any other text, `individual` included, which section 3.1.11 does not list.
@@ -51,9 +56,16 @@ impl Scope {
     }
 }
 
+impl Display for Scope {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> fmt::Result {
+        formatter.pad(self.as_str())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use crate::registry::Scope;
+    use alloc::format;
 
     #[test]
     fn each_value_of_rfc_5646_section_3_1_11_is_read_as_the_registry_spells_it() {
@@ -69,6 +81,12 @@ mod tests {
         assert_eq!(Scope::spelled("private_use"), None);
         assert_eq!(Scope::spelled("Collection"), None);
         assert_eq!(Scope::spelled("individual"), None);
+    }
+
+    #[test]
+    fn a_scope_displays_as_its_spelling_and_takes_a_width() {
+        assert_eq!(format!("{}", Scope::Individual), "individual");
+        assert_eq!(format!("{:>12}|", Scope::PrivateUse), " private-use|");
     }
 
     #[test]

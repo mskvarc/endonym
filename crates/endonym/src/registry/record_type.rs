@@ -1,10 +1,7 @@
 //! The types of registry record.
 
-use strum::EnumString;
-
 /// The value of a record's `Type` field (RFC 5646 section 3.1.3), which decides the record's fields.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, EnumString)]
-#[strum(serialize_all = "lowercase")]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum RecordType {
     /// `language`, the record of a primary language subtag, or of a range of them such as `qaa..qtz`.
     Language,
@@ -22,6 +19,22 @@ pub(crate) enum RecordType {
     Redundant,
 }
 
+impl RecordType {
+    /// The type a `Type` field spells exactly as `value`; `None` for any other text.
+    pub(crate) fn spelled(value: &str) -> Option<RecordType> {
+        match value {
+            "language" => Some(RecordType::Language),
+            "extlang" => Some(RecordType::Extlang),
+            "script" => Some(RecordType::Script),
+            "region" => Some(RecordType::Region),
+            "variant" => Some(RecordType::Variant),
+            "grandfathered" => Some(RecordType::Grandfathered),
+            "redundant" => Some(RecordType::Redundant),
+            _unknown => None,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use crate::registry::record_type::RecordType;
@@ -37,9 +50,9 @@ mod tests {
             ("grandfathered", RecordType::Grandfathered),
             ("redundant", RecordType::Redundant),
         ] {
-            assert_eq!(text.parse(), Ok(record_type));
+            assert_eq!(RecordType::spelled(text), Some(record_type));
         }
-        assert!("Language".parse::<RecordType>().is_err());
-        assert!("ext-lang".parse::<RecordType>().is_err());
+        assert_eq!(RecordType::spelled("Language"), None);
+        assert_eq!(RecordType::spelled("ext-lang"), None);
     }
 }

@@ -14,7 +14,6 @@ categories = ["internationalization", "parser-implementations", "no-std::no-allo
 
 [dependencies]
 derive_more = { version = "2.1.1", default-features = false, features = ["display", "is_variant"] }
-strum = { version = "0.28.0", default-features = false, features = ["derive"] }
 thiserror = { version = "2.0.21", default-features = false }
 winnow = { version = "1.0.5", default-features = false, features = ["parser"] }
 

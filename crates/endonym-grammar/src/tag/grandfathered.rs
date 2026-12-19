@@ -1,7 +1,9 @@
 //! The grandfathered tags of RFC 5646 section 2.2.8.
 
-use core::ops::RangeInclusive;
-use strum::{Display, IntoStaticStr};
+use core::{
+    fmt::{self, Display, Formatter},
+    ops::RangeInclusive,
+};
 
 /// One of the 26 grandfathered tags, which were registered under RFC 3066 and which RFC 5646 section 2.2.8 keeps as whole units.
 ///
@@ -18,85 +20,59 @@ use strum::{Display, IntoStaticStr};
 /// );
 /// # Ok::<(), anyhow::Error>(())
 /// ```
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Display, IntoStaticStr)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Grandfathered {
     /// `art-lojban`, regular.
-    #[strum(serialize = "art-lojban")]
     ArtLojban,
     /// `cel-gaulish`, regular.
-    #[strum(serialize = "cel-gaulish")]
     CelGaulish,
     /// `en-GB-oed`, irregular.
-    #[strum(serialize = "en-GB-oed")]
     EnGbOed,
     /// `i-ami`, irregular.
-    #[strum(serialize = "i-ami")]
     IAmi,
     /// `i-bnn`, irregular.
-    #[strum(serialize = "i-bnn")]
     IBnn,
     /// `i-default`, irregular.
-    #[strum(serialize = "i-default")]
     IDefault,
     /// `i-enochian`, irregular.
-    #[strum(serialize = "i-enochian")]
     IEnochian,
     /// `i-hak`, irregular.
-    #[strum(serialize = "i-hak")]
     IHak,
     /// `i-klingon`, irregular.
-    #[strum(serialize = "i-klingon")]
     IKlingon,
     /// `i-lux`, irregular.
-    #[strum(serialize = "i-lux")]
     ILux,
     /// `i-mingo`, irregular.
-    #[strum(serialize = "i-mingo")]
     IMingo,
     /// `i-navajo`, irregular.
-    #[strum(serialize = "i-navajo")]
     INavajo,
     /// `i-pwn`, irregular.
-    #[strum(serialize = "i-pwn")]
     IPwn,
     /// `i-tao`, irregular.
-    #[strum(serialize = "i-tao")]
     ITao,
     /// `i-tay`, irregular.
-    #[strum(serialize = "i-tay")]
     ITay,
     /// `i-tsu`, irregular.
-    #[strum(serialize = "i-tsu")]
     ITsu,
     /// `no-bok`, regular.
-    #[strum(serialize = "no-bok")]
     NoBok,
     /// `no-nyn`, regular.
-    #[strum(serialize = "no-nyn")]
     NoNyn,
     /// `sgn-BE-FR`, irregular.
-    #[strum(serialize = "sgn-BE-FR")]
     SgnBeFr,
     /// `sgn-BE-NL`, irregular.
-    #[strum(serialize = "sgn-BE-NL")]
     SgnBeNl,
     /// `sgn-CH-DE`, irregular.
-    #[strum(serialize = "sgn-CH-DE")]
     SgnChDe,
     /// `zh-guoyu`, regular.
-    #[strum(serialize = "zh-guoyu")]
     ZhGuoyu,
     /// `zh-hakka`, regular.
-    #[strum(serialize = "zh-hakka")]
     ZhHakka,
     /// `zh-min`, regular.
-    #[strum(serialize = "zh-min")]
     ZhMin,
     /// `zh-min-nan`, regular.
-    #[strum(serialize = "zh-min-nan")]
     ZhMinNan,
     /// `zh-xiang`, regular.
-    #[strum(serialize = "zh-xiang")]
     ZhXiang,
 }
 
@@ -151,8 +127,35 @@ impl Grandfathered {
 
     /// The tag as the registry spells it, such as `en-GB-oed`.
     #[must_use]
-    pub fn as_str(self) -> &'static str {
-        self.into()
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Grandfathered::ArtLojban => "art-lojban",
+            Grandfathered::CelGaulish => "cel-gaulish",
+            Grandfathered::EnGbOed => "en-GB-oed",
+            Grandfathered::IAmi => "i-ami",
+            Grandfathered::IBnn => "i-bnn",
+            Grandfathered::IDefault => "i-default",
+            Grandfathered::IEnochian => "i-enochian",
+            Grandfathered::IHak => "i-hak",
+            Grandfathered::IKlingon => "i-klingon",
+            Grandfathered::ILux => "i-lux",
+            Grandfathered::IMingo => "i-mingo",
+            Grandfathered::INavajo => "i-navajo",
+            Grandfathered::IPwn => "i-pwn",
+            Grandfathered::ITao => "i-tao",
+            Grandfathered::ITay => "i-tay",
+            Grandfathered::ITsu => "i-tsu",
+            Grandfathered::NoBok => "no-bok",
+            Grandfathered::NoNyn => "no-nyn",
+            Grandfathered::SgnBeFr => "sgn-BE-FR",
+            Grandfathered::SgnBeNl => "sgn-BE-NL",
+            Grandfathered::SgnChDe => "sgn-CH-DE",
+            Grandfathered::ZhGuoyu => "zh-guoyu",
+            Grandfathered::ZhHakka => "zh-hakka",
+            Grandfathered::ZhMin => "zh-min",
+            Grandfathered::ZhMinNan => "zh-min-nan",
+            Grandfathered::ZhXiang => "zh-xiang",
+        }
     }
 
     /// Whether the tag also matches the `langtag` production.
@@ -243,6 +246,12 @@ impl Grandfathered {
     }
 }
 
+impl Display for Grandfathered {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> fmt::Result {
+        formatter.pad(self.as_str())
+    }
+}
+
 /// The lengths of the 26 spellings, from `i-ami` to `cel-gaulish`.
 const SPELLING_LENGTHS: RangeInclusive<usize> = 5..=11;
 
@@ -294,6 +303,14 @@ mod tests {
     fn nine_tags_are_regular_and_seventeen_irregular() {
         let regular = Grandfathered::ALL.iter().filter(|tag| tag.class() == GrandfatheredClass::Regular).count();
         assert_eq!((regular, Grandfathered::ALL.len() - regular), (9, 17));
+    }
+
+    #[test]
+    fn a_tag_displays_as_its_spelling_and_takes_a_width() {
+        for tag in Grandfathered::ALL {
+            assert_eq!(std::format!("{tag}"), tag.as_str());
+        }
+        assert_eq!(std::format!("{:>8}|{:<8}|", Grandfathered::IAmi, Grandfathered::IBnn), "   i-ami|i-bnn   |");
     }
 
     #[test]

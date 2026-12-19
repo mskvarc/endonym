@@ -1,6 +1,6 @@
 //! The names of the fields RFC 5646 defines for the registry's records.
 
-use strum::{Display, IntoStaticStr};
+use core::fmt::{self, Display, Formatter};
 
 /// A field of a registry record (RFC 5646 section 3.1.2), spelled as the registry spells it; [`LoadError`](crate::registry::LoadError) names the field a defect is in.
 ///
@@ -13,11 +13,10 @@ use strum::{Display, IntoStaticStr};
 /// assert_eq!(FieldName::SuppressScript.as_str(), "Suppress-Script");
 /// # Ok::<(), anyhow::Error>(())
 /// ```
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Display, IntoStaticStr)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum FieldName {
     /// `File-Date`, the date of the registry and the one field of its first record.
-    #[strum(serialize = "File-Date")]
     FileDate,
     /// `Type`, the type of a record's subtag or tag.
     Type,
@@ -32,12 +31,10 @@ pub enum FieldName {
     /// `Deprecated`, the date the record was deprecated.
     Deprecated,
     /// `Preferred-Value`, which names what replaces the subtag or tag.
-    #[strum(serialize = "Preferred-Value")]
     PreferredValue,
     /// `Prefix`, a tag an extended language or variant subtag is used after, which may repeat in a variant record.
     Prefix,
     /// `Suppress-Script`, the script a language is written in so commonly that the tag leaves it out.
-    #[strum(serialize = "Suppress-Script")]
     SuppressScript,
     /// `Macrolanguage`, the macrolanguage that encompasses a language.
     Macrolanguage,
@@ -84,8 +81,22 @@ impl FieldName {
 
     /// The field name as the registry spells it.
     #[must_use]
-    pub fn as_str(self) -> &'static str {
-        self.into()
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            FieldName::FileDate => "File-Date",
+            FieldName::Type => "Type",
+            FieldName::Subtag => "Subtag",
+            FieldName::Tag => "Tag",
+            FieldName::Description => "Description",
+            FieldName::Added => "Added",
+            FieldName::Deprecated => "Deprecated",
+            FieldName::PreferredValue => "Preferred-Value",
+            FieldName::Prefix => "Prefix",
+            FieldName::SuppressScript => "Suppress-Script",
+            FieldName::Macrolanguage => "Macrolanguage",
+            FieldName::Scope => "Scope",
+            FieldName::Comments => "Comments",
+        }
     }
 
     /// Whether a record may hold the field more than once (RFC 5646 section 3.1.2), as it may hold `Description`, `Comments` and `Prefix`.
@@ -99,9 +110,16 @@ impl FieldName {
     }
 }
 
+impl Display for FieldName {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> fmt::Result {
+        formatter.pad(self.as_str())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use crate::registry::FieldName;
+    use alloc::format;
 
     #[test]
     fn a_field_name_reads_only_as_the_registry_spells_it() {
@@ -109,6 +127,15 @@ mod tests {
         assert_eq!(FieldName::named("File-Date"), Some(FieldName::FileDate));
         assert_eq!(FieldName::named("suppress-script"), None);
         assert_eq!(FieldName::named("Suppress_Script"), None);
+    }
+
+    #[test]
+    fn every_field_displays_as_its_spelling_and_reads_back() {
+        for field in FieldName::ALL {
+            assert_eq!(format!("{field}"), field.as_str());
+            assert_eq!(FieldName::named(field.as_str()), Some(field));
+        }
+        assert_eq!(format!("{:<10}|", FieldName::Tag), "Tag       |");
     }
 
     #[test]
