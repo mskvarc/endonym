@@ -97,8 +97,7 @@ fn check_rebuilt(tag: &LanguageTag<&str>, normal: &NormalTag<'_>) {
         return;
     }
     let mut in_order = extensions(normal);
-    let built = TagParts::builder()
-        .language(normal.language())
+    let built = TagParts::new(normal.language())
         .maybe_extlang(normal.extlangs().next())
         .maybe_script(normal.script())
         .maybe_region(normal.region())
@@ -110,7 +109,6 @@ fn check_rebuilt(tag: &LanguageTag<&str>, normal: &NormalTag<'_>) {
                 .collect::<Vec<_>>(),
         )
         .private_use(normal.private_use().into_iter().flat_map(|section| section.subtags()).collect::<Vec<_>>())
-        .build()
         .to_tag();
     let structure = tag.check_structure();
     let built = match built {

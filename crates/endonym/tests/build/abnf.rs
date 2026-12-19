@@ -62,10 +62,9 @@ impl TypedParts {
         }
     }
 
-    /// The builder's parts holding these.
+    /// The `TagParts` holding these.
     fn tag_parts(&self) -> TagParts {
-        TagParts::builder()
-            .language(self.language)
+        TagParts::new(self.language)
             .maybe_extlang(self.extlangs.first().copied())
             .maybe_script(self.script)
             .maybe_region(self.region)
@@ -77,7 +76,6 @@ impl TypedParts {
                     .collect::<Vec<_>>(),
             )
             .private_use(self.private_use.clone())
-            .build()
     }
 
     /// These parts with the extensions in the order of their singletons.

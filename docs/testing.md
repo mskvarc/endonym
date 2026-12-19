@@ -1,6 +1,6 @@
 # Testing
 
-`endonym` has unit tests beside the code, integration tests per crate, property tests generated from the ABNF of the standards, compile tests of the builder and the macros, and fuzz targets. Benchmarks measure speed. This page gives the recipe for each, and `CONTRIBUTING.md` lists the checks a pull request must pass.
+`endonym` has unit tests beside the code, integration tests per crate, property tests generated from the ABNF of the standards, compile tests of the macros, and fuzz targets. Benchmarks measure speed. This page gives the recipe for each, and `CONTRIBUTING.md` lists the checks a pull request must pass.
 
 ## Unit, integration and doc tests
 
@@ -18,10 +18,10 @@ Property tests use `proptest` and generate their input from the ABNF of RFC 5646
 
 ## Compile tests
 
-The rejections that happen at compile time are `trybuild` cases, the builder's in `crates/endonym/tests/build` and the macros' in `crates/endonym/tests/macros`. Each failing case sits beside a `.stderr` file with the compiler output it expects. A toolchain, `bon` or `syn` update can change that output, so rewrite the files and review the difference.
+The rejections that happen at compile time are the macros' `trybuild` cases in `crates/endonym/tests/macros`. Each failing case sits beside a `.stderr` file with the compiler output it expects. A toolchain or `syn` update can change that output, so rewrite the files and review the difference.
 
 ```sh
-TRYBUILD=overwrite cargo test -p endonym --all-features --test build --test macros
+TRYBUILD=overwrite cargo test -p endonym --all-features --test macros
 ```
 
 ## Fuzzing

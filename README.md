@@ -148,11 +148,9 @@ A tag is built from typed parts and written in the case RFC 5646 recommends.
 use endonym::build::TagParts;
 
 fn main() -> anyhow::Result<()> {
-    let tag = TagParts::builder()
-        .language("sr".parse()?)
+    let tag = TagParts::new("sr".parse()?)
         .script("latn".parse()?)
         .region("rs".parse()?)
-        .build()
         .to_tag()?;
     assert_eq!(tag.as_str(), "sr-Latn-RS");
     Ok(())

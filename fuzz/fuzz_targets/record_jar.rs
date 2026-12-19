@@ -119,8 +119,7 @@ fn check_lookups(registry: &OwnedRegistry) {
 /// The tag of the first language, script, region and variant subtags `registry` records, so a loaded chain of preferred values starts from it; `None` without a language record.
 fn first_subtags_tag(registry: &OwnedRegistry) -> Option<LanguageTag> {
     let language = registry.languages().first()?;
-    TagParts::builder()
-        .language(language.subtags().first())
+    TagParts::new(language.subtags().first())
         .maybe_script(registry.scripts().first().map(|record| record.subtags().first()))
         .maybe_region(registry.regions().first().map(|record| record.subtags().first()))
         .variants(
@@ -131,7 +130,6 @@ fn first_subtags_tag(registry: &OwnedRegistry) -> Option<LanguageTag> {
                 .into_iter()
                 .collect::<Vec<_>>(),
         )
-        .build()
         .to_tag()
         .ok()
 }
@@ -139,12 +137,7 @@ fn first_subtags_tag(registry: &OwnedRegistry) -> Option<LanguageTag> {
 /// The tag of the first extended language subtag `registry` records, after the language of its prefix, which canonical form replaces with the extended language's preferred value; `None` without an extended language record.
 fn first_extlang_tag(registry: &OwnedRegistry) -> Option<LanguageTag> {
     let extlang = registry.extlangs().first()?;
-    TagParts::builder()
-        .language(extlang.prefix().language()?)
-        .extlang(extlang.subtags().first())
-        .build()
-        .to_tag()
-        .ok()
+    TagParts::new(extlang.prefix().language()?).extlang(extlang.subtags().first()).to_tag().ok()
 }
 
 /// Validity, advice and the extlang form of `tag` against `registry` run without a panic, and its canonical form is its own canonical form.

@@ -11,10 +11,8 @@ use alloc::vec::Vec;
 /// use endonym::build::{ExtensionParts, TagParts};
 ///
 /// let calendar = ExtensionParts::new("u".parse()?, ["ca".parse()?, "buddhist".parse()?]);
-/// let tag = TagParts::builder()
-///     .language("th".parse()?)
+/// let tag = TagParts::new("th".parse()?)
 ///     .extensions([calendar])
-///     .build()
 ///     .to_tag()?;
 /// assert_eq!(tag.as_str(), "th-u-ca-buddhist");
 /// # Ok::<(), anyhow::Error>(())

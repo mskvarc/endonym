@@ -2,7 +2,7 @@
 //!
 //! # Building
 //!
-//! - [`TagParts`]: the parts of a normal tag, set through its builder and written as a tag by [`TagParts::to_tag`].
+//! - [`TagParts`]: the parts of a normal tag, given to [`TagParts::new`] and its setters and written as a tag by [`TagParts::to_tag`].
 //! - [`ExtensionParts`]: one extension of the tag to build, its singleton and its subtags.
 //!
 //! # Errors

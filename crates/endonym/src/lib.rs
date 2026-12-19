@@ -60,11 +60,9 @@
 //! ```
 //! use endonym::build::TagParts;
 //!
-//! let tag = TagParts::builder()
-//!     .language("sr".parse()?)
+//! let tag = TagParts::new("sr".parse()?)
 //!     .script("latn".parse()?)
 //!     .region("rs".parse()?)
-//!     .build()
 //!     .to_tag()?;
 //! assert_eq!(tag.as_str(), "sr-Latn-RS");
 //! # Ok::<(), anyhow::Error>(())

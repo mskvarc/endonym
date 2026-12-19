@@ -16,10 +16,7 @@ use thiserror::Error;
 ///     tag::StructureError,
 /// };
 ///
-/// let repeated = TagParts::builder()
-///     .language("de".parse()?)
-///     .variants(["1996".parse()?, "1996".parse()?])
-///     .build();
+/// let repeated = TagParts::new("de".parse()?).variants(["1996".parse()?, "1996".parse()?]);
 /// assert_eq!(
 ///     repeated.to_tag(),
 ///     Err(BuildError::Structure(StructureError::DuplicateVariant {
@@ -28,10 +25,7 @@ use thiserror::Error;
 ///     }))
 /// );
 ///
-/// let empty = TagParts::builder()
-///     .language("en".parse()?)
-///     .extensions([ExtensionParts::new("a".parse()?, [])])
-///     .build();
+/// let empty = TagParts::new("en".parse()?).extensions([ExtensionParts::new("a".parse()?, [])]);
 /// assert_eq!(
 ///     empty.to_tag(),
 ///     Err(BuildError::EmptyExtension("a".parse()?))

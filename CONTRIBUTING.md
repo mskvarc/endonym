@@ -65,7 +65,7 @@ The lint levels in `Cargo.toml`, `clippy.toml`, `rustfmt.toml`, `.taplo.toml` an
 
 - Every module has tests, serde code and builders included.
 - Every behaviour a standard defines is tested against that standard's own examples where it gives them, with the section cited.
-- Every rejection the parser or a builder promises has a test that matches on the error variant. A rejection at compile time is a `trybuild` case, whose expected compiler output sits beside it in a `.stderr` file. After a toolchain or dependency update changes that output, rewrite the files with `TRYBUILD=overwrite cargo test -p endonym --all-features --test build --test macros` and review the difference.
+- Every rejection the parser or a builder promises has a test that matches on the error variant. A rejection at compile time is a `trybuild` case, whose expected compiler output sits beside it in a `.stderr` file. After a toolchain or dependency update changes that output, rewrite the files with `TRYBUILD=overwrite cargo test -p endonym --all-features --test macros` and review the difference.
 - The fuzz targets live in `fuzz/`, a cargo workspace of its own that builds on nightly, and the benchmarks in `crates/endonym/benches/speed`. [docs/testing.md](docs/testing.md) describes every target and gives the recipes for property tests, fuzzing and benchmarks. A change to the grammar runs the fuzz targets it reaches for a few minutes, and a change meant to make something faster shows a benchmark before and after it.
 - Where a standard leaves a reading open, the reading the code takes is recorded in [docs/conformance.md](docs/conformance.md).
 

@@ -114,8 +114,7 @@ fn replace_subtags<S: AsRef<str>>(registry: &(impl SubtagRegistry + ?Sized), tag
         return Ok(tag.to_canonical_case());
     };
     let (language, extlang) = primary_language(registry, &normal);
-    let parts = TagParts::builder()
-        .language(language)
+    let parts = TagParts::new(language)
         .maybe_extlang(extlang)
         .maybe_script(
             normal
@@ -134,8 +133,7 @@ fn replace_subtags<S: AsRef<str>>(registry: &(impl SubtagRegistry + ?Sized), tag
                 .map(|extension| ExtensionParts::new(extension.singleton(), canonical_subtags(&normal, extension)))
                 .collect::<Vec<_>>(),
         )
-        .private_use(normal.private_use().into_iter().flat_map(|section| section.subtags()).collect::<Vec<_>>())
-        .build();
+        .private_use(normal.private_use().into_iter().flat_map(|section| section.subtags()).collect::<Vec<_>>());
     Ok(parts.write()?)
 }
 

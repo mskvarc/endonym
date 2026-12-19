@@ -17,7 +17,6 @@ all-features = true
 rustdoc-args = ["--cfg", "docsrs"]
 
 [dependencies]
-bon = { version = "3.11.0", default-features = false, features = ["alloc"] }
 derive_more = { version = "2.1.1", default-features = false, features = ["as_ref", "debug", "display", "from", "into"] }
 endonym-grammar.workspace = true
 endonym-macros = { workspace = true, optional = true }
