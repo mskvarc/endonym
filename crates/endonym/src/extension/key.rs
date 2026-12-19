@@ -4,7 +4,6 @@ use crate::{
     extension::UnicodeParseError,
     subtag::{subtag_text, subtag_value::subtag_value},
 };
-use derive_more::Display;
 use endonym_grammar::extension::key;
 use tinystr::TinyAsciiStr;
 
@@ -20,7 +19,7 @@ use tinystr::TinyAsciiStr;
 /// assert!("c1".parse::<Key>().is_err());
 /// # Ok::<(), anyhow::Error>(())
 /// ```
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Display)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Key(TinyAsciiStr<2>);
 
 impl Key {

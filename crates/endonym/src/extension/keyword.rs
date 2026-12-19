@@ -8,7 +8,6 @@ use core::{
     fmt::{self, Debug, Formatter},
     iter::FusedIterator,
 };
-use derive_more::Display;
 use endonym_grammar::extension::{KeywordSpan, KeywordSplit};
 
 /// The keywords of a `-u-` extension in written order (RFC 6067 section 2.1), a repeated key included.
@@ -50,14 +49,25 @@ pub struct Keywords<'a> {
 /// assert!(keyword.types().eq(["islamic", "civil"]));
 /// # Ok::<(), anyhow::Error>(())
 /// ```
-#[derive(Clone, Copy, derive_more::Debug, Display)]
-#[debug("Keyword({:?})", self.as_str())]
-#[display("{}", self.as_str())]
+#[derive(Clone, Copy)]
 pub struct Keyword<'a> {
     /// The two-character key that opens the keyword, held in lowercase, such as `ca`.
     key: Key,
     /// Where the keyword's type subtags lie in the tag.
     span: KeywordSpan<'a>,
+}
+
+// Shows the text, where a derive would show the parts it is read through.
+impl Debug for Keyword<'_> {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> fmt::Result {
+        write!(formatter, "Keyword({:?})", self.as_str())
+    }
+}
+
+impl fmt::Display for Keyword<'_> {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> fmt::Result {
+        fmt::Display::fmt(self.as_str(), formatter)
+    }
 }
 
 impl<'a> Keywords<'a> {

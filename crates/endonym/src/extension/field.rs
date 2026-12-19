@@ -8,7 +8,6 @@ use core::{
     fmt::{self, Debug, Formatter},
     iter::FusedIterator,
 };
-use derive_more::Display;
 use endonym_grammar::extension::{FieldSpan, FieldSplit};
 
 /// The fields of a `-t-` extension in written order (RFC 6497 section 2.2), each separator once.
@@ -46,14 +45,25 @@ pub struct Fields<'a> {
 /// assert!(field.subtags().eq(["xxx", "v21a", "2007"]));
 /// # Ok::<(), anyhow::Error>(())
 /// ```
-#[derive(Clone, Copy, derive_more::Debug, Display)]
-#[debug("Field({:?})", self.as_str())]
-#[display("{}", self.as_str())]
+#[derive(Clone, Copy)]
 pub struct Field<'a> {
     /// The letter and digit that open the field, held in lowercase, such as `m0`.
     separator: FieldSeparator,
     /// Where the field's subtags lie in the tag.
     span: FieldSpan<'a>,
+}
+
+// Shows the text, where a derive would show the parts it is read through.
+impl Debug for Field<'_> {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> fmt::Result {
+        write!(formatter, "Field({:?})", self.as_str())
+    }
+}
+
+impl fmt::Display for Field<'_> {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> fmt::Result {
+        fmt::Display::fmt(self.as_str(), formatter)
+    }
 }
 
 impl<'a> Fields<'a> {

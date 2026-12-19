@@ -1,7 +1,7 @@
 //! The source language of a `-t-` extension.
 
 use crate::subtag::{Language, Region, Script, Subtags, Variant};
-use derive_more::{Debug, Display};
+use core::fmt;
 use endonym_grammar::extension::SourceSpan;
 
 /// The language that transformed content comes from, which starts a `-t-` extension (RFC 6497 section 2.2), read through its components.
@@ -21,9 +21,7 @@ use endonym_grammar::extension::SourceSpan;
 /// assert_eq!(source.region(), Some("GB".parse()?));
 /// # Ok::<(), anyhow::Error>(())
 /// ```
-#[derive(Clone, Copy, Debug, Display)]
-#[debug("SourceTag({:?})", self.as_str())]
-#[display("{}", self.as_str())]
+#[derive(Clone, Copy)]
 pub struct SourceTag<'a> {
     /// The source language from its language subtag through its last variant, in the case written in the tag.
     text: &'a str,
@@ -35,6 +33,19 @@ pub struct SourceTag<'a> {
     region: Option<Region>,
     /// The variant subtags, each led by `-`.
     variants: &'a str,
+}
+
+// Shows the text, where a derive would show the parts it is read through.
+impl fmt::Debug for SourceTag<'_> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(formatter, "SourceTag({:?})", self.as_str())
+    }
+}
+
+impl fmt::Display for SourceTag<'_> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        fmt::Display::fmt(self.as_str(), formatter)
+    }
 }
 
 impl<'a> SourceTag<'a> {

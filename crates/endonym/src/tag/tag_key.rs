@@ -2,9 +2,9 @@
 
 use core::{
     cmp::Ordering,
+    fmt,
     hash::{Hash, Hasher},
 };
-use derive_more::{Debug, Display};
 use ref_cast::{RefCastCustom, ref_cast_custom};
 
 /// How many bytes of text one hashed word holds.
@@ -24,9 +24,7 @@ const WORD: usize = 8;
 /// assert_eq!(TagKey::new("sr-Latn"), TagKey::new("SR-LATN"));
 /// # Ok::<(), anyhow::Error>(())
 /// ```
-#[derive(Debug, Display, RefCastCustom)]
-#[debug("{_0:?}")]
-#[display("{_0}")]
+#[derive(RefCastCustom)]
 #[repr(transparent)]
 pub struct TagKey(str);
 
@@ -45,6 +43,19 @@ impl TagKey {
     /// The bytes of the text with ASCII letters in lowercase.
     fn folded_bytes(&self) -> impl Iterator<Item = u8> + '_ {
         self.0.bytes().map(|byte| byte.to_ascii_lowercase())
+    }
+}
+
+// Shows the text alone, as `str` shows it, where a derive would wrap it in the type's name.
+impl fmt::Debug for TagKey {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        fmt::Debug::fmt(&self.0, formatter)
+    }
+}
+
+impl fmt::Display for TagKey {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        fmt::Display::fmt(&self.0, formatter)
     }
 }
 

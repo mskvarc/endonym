@@ -1,7 +1,7 @@
 //! The `-t-` extension of a tag.
 
 use crate::extension::{Field, FieldSeparator, Fields, SourceTag};
-use derive_more::{Debug, Display};
+use core::fmt;
 use endonym_grammar::extension::TransformedExtensionSpan;
 
 /// The `-t-` extension of a tag, which marks content transformed from another language (RFC 6497). It holds an optional source language, then fields.
@@ -22,14 +22,25 @@ use endonym_grammar::extension::TransformedExtensionSpan;
 /// assert_eq!(transformed.fields().count(), 1);
 /// # Ok::<(), anyhow::Error>(())
 /// ```
-#[derive(Clone, Copy, Debug, Display)]
-#[debug("TransformedExtension({:?})", self.as_str())]
-#[display("{}", self.as_str())]
+#[derive(Clone, Copy)]
 pub struct TransformedExtension<'a> {
     /// The source language, read through its components.
     source: Option<SourceTag<'a>>,
     /// Where the extension and its fields lie in the tag.
     span: TransformedExtensionSpan<'a>,
+}
+
+// Shows the text, where a derive would show the parts it is read through.
+impl fmt::Debug for TransformedExtension<'_> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(formatter, "TransformedExtension({:?})", self.as_str())
+    }
+}
+
+impl fmt::Display for TransformedExtension<'_> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        fmt::Display::fmt(self.as_str(), formatter)
+    }
 }
 
 impl<'a> TransformedExtension<'a> {

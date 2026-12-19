@@ -5,7 +5,6 @@ use core::{
     fmt::{self, Formatter},
     iter::FusedIterator,
 };
-use derive_more::{Debug, Display};
 use endonym_grammar::tag::{ExtensionSpan, ExtensionSplit};
 
 /// The extensions of a normal tag in written order (RFC 5646 section 2.2.6).
@@ -44,14 +43,25 @@ pub struct Extensions<'a> {
 /// assert_eq!(extension.subtags().next(), Some("ca".parse()?));
 /// # Ok::<(), anyhow::Error>(())
 /// ```
-#[derive(Clone, Copy, Debug, Display)]
-#[debug("Extension({:?})", self.as_str())]
-#[display("{}", self.as_str())]
+#[derive(Clone, Copy)]
 pub struct Extension<'a> {
     /// The singleton that starts the extension.
     singleton: Singleton,
     /// Where the extension and its subtags lie in the tag.
     span: ExtensionSpan<'a>,
+}
+
+// Shows the text, where a derive would show the parts it is read through.
+impl fmt::Debug for Extension<'_> {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> fmt::Result {
+        write!(formatter, "Extension({:?})", self.as_str())
+    }
+}
+
+impl fmt::Display for Extension<'_> {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> fmt::Result {
+        fmt::Display::fmt(self.as_str(), formatter)
+    }
 }
 
 impl<'a> Extensions<'a> {

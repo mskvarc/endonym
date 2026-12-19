@@ -4,7 +4,7 @@ use crate::{
     extension::{Key, Keyword, Keywords},
     subtag::{ExtensionSubtag, Subtags},
 };
-use derive_more::{Debug, Display};
+use core::fmt;
 use endonym_grammar::extension::UnicodeExtensionSpan;
 
 /// The `-u-` extension of a tag, the Unicode locale extension of RFC 6067, read with the grammar of Unicode Technical Standard #35 section 3.2. It holds attributes, then keywords.
@@ -24,12 +24,23 @@ use endonym_grammar::extension::UnicodeExtensionSpan;
 /// );
 /// # Ok::<(), anyhow::Error>(())
 /// ```
-#[derive(Clone, Copy, Debug, Display)]
-#[debug("UnicodeExtension({:?})", self.as_str())]
-#[display("{}", self.as_str())]
+#[derive(Clone, Copy)]
 pub struct UnicodeExtension<'a> {
     /// Where the attributes and keywords lie in the tag.
     span: UnicodeExtensionSpan<'a>,
+}
+
+// Shows the text, where a derive would show the parts it is read through.
+impl fmt::Debug for UnicodeExtension<'_> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(formatter, "UnicodeExtension({:?})", self.as_str())
+    }
+}
+
+impl fmt::Display for UnicodeExtension<'_> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        fmt::Display::fmt(self.as_str(), formatter)
+    }
 }
 
 impl<'a> UnicodeExtension<'a> {

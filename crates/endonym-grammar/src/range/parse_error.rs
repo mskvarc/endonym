@@ -1,7 +1,7 @@
 //! The error of a text that is not a well-formed language range.
 
 use crate::located_error::located_error;
-use derive_more::Display;
+use core::fmt;
 
 located_error! {
     /// The first defect of a text that is not a basic (RFC 4647 section 2.1) or extended (section 2.2) language range, and the byte offset where it is.
@@ -13,27 +13,34 @@ located_error! {
 /// What makes a text not a well-formed language range.
 ///
 /// Not exhaustive, because a later release may tell more defects apart.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Display)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum ParseErrorKind {
     /// The text is empty.
-    #[display("empty input")]
     Empty,
     /// A subtag has no characters, because the text starts or ends with `-` or holds `--`.
-    #[display("empty subtag")]
     EmptySubtag,
     /// A subtag has more than the eight characters every subtag is limited to.
-    #[display("subtag longer than eight characters")]
     SubtagTooLong,
     /// A character other than an ASCII letter, an ASCII digit or `-`, or a `*` inside a subtag of other characters.
-    #[display("invalid character '{}'", _0.escape_debug())]
     InvalidCharacter(char),
     /// The first subtag, which holds letters only or is `*`, holds a digit; the offset is the start of the subtag.
-    #[display("digit in the first subtag")]
     DigitInFirstSubtag,
     /// A `*` in a basic range that is not the whole range; only an extended range takes `*` among other subtags.
-    #[display("wildcard in a basic range of more than one subtag")]
     MisplacedWildcard,
+}
+
+impl fmt::Display for ParseErrorKind {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            ParseErrorKind::Empty => formatter.write_str("empty input"),
+            ParseErrorKind::EmptySubtag => formatter.write_str("empty subtag"),
+            ParseErrorKind::SubtagTooLong => formatter.write_str("subtag longer than eight characters"),
+            ParseErrorKind::InvalidCharacter(character) => write!(formatter, "invalid character '{}'", character.escape_debug()),
+            ParseErrorKind::DigitInFirstSubtag => formatter.write_str("digit in the first subtag"),
+            ParseErrorKind::MisplacedWildcard => formatter.write_str("wildcard in a basic range of more than one subtag"),
+        }
+    }
 }
 
 #[cfg(test)]

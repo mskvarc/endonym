@@ -5,8 +5,7 @@ use crate::{
     core_rules::is_digit,
     record_jar::{ParseError, ParseErrorKind},
 };
-use core::str::FromStr;
-use derive_more::Display;
+use core::{fmt, str::FromStr};
 use winnow::{Parser, combinator::eof, error::EmptyError, stream::Location, token::take_while};
 
 /// A date written as a `full-date` of RFC 3339 section 5.6, the format RFC 5646 section 3.1.1 gives every date of the registry, as its three numbers.
@@ -32,8 +31,7 @@ use winnow::{Parser, combinator::eof, error::EmptyError, stream::Location, token
 /// );
 /// # Ok::<(), anyhow::Error>(())
 /// ```
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Display)]
-#[display("{year:04}-{month:02}-{day:02}")]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct FullDate {
     /// `date-fullyear`, four digits.
     year: u16,
@@ -60,6 +58,12 @@ impl FullDate {
     #[must_use]
     pub const fn day(&self) -> u8 {
         self.day
+    }
+}
+
+impl fmt::Display for FullDate {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(formatter, "{:04}-{:02}-{:02}", self.year, self.month, self.day)
     }
 }
 

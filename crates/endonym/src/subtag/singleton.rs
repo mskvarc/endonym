@@ -4,7 +4,6 @@ use crate::{
     subtag::{subtag_text, subtag_value::subtag_value},
     tag::ParseError,
 };
-use derive_more::Display;
 use endonym_grammar::subtag::singleton;
 use tinystr::TinyAsciiStr;
 
@@ -21,7 +20,7 @@ use tinystr::TinyAsciiStr;
 /// assert!("x".parse::<Singleton>().is_err());
 /// # Ok::<(), anyhow::Error>(())
 /// ```
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Display)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Singleton(TinyAsciiStr<1>);
 
 impl Singleton {

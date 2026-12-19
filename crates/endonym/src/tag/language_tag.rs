@@ -5,8 +5,7 @@ use crate::{
     tag::{Extension, Extensions, Grandfathered, NormalTag, ParseError, PrivateUse, Rejected, SubtagUniqueness, TagKind, TagText},
 };
 use alloc::string::String;
-use core::{ops::Range, str::FromStr};
-use derive_more::{Debug, Display};
+use core::{fmt, ops::Range, str::FromStr};
 use endonym_grammar::tag::{ExtensionSplit, Layout, parse_language_tag};
 
 /// A well-formed language tag (RFC 5646 section 2.2.9), held as its text in the storage `S` with where each of its components lies, found by the parse.
@@ -46,16 +45,25 @@ use endonym_grammar::tag::{ExtensionSplit, Layout, parse_language_tag};
 /// );
 /// # Ok::<(), anyhow::Error>(())
 /// ```
-#[derive(Clone, Copy, Debug, Display)]
-#[debug("{:?}", self.as_str())]
-#[debug(bound(S: AsRef<str>))]
-#[display("{}", self.as_str())]
-#[display(bound(S: AsRef<str>))]
+#[derive(Clone, Copy)]
 pub struct LanguageTag<S = TagText> {
     /// The tag as written.
     text: S,
     /// Where the components of the text lie, parsed from it.
     layout: Layout,
+}
+
+// Shows the text as written, as `str` shows it, where a derive would show the storage and the layout.
+impl<S: AsRef<str>> fmt::Debug for LanguageTag<S> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        fmt::Debug::fmt(self.as_str(), formatter)
+    }
+}
+
+impl<S: AsRef<str>> fmt::Display for LanguageTag<S> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        fmt::Display::fmt(self.as_str(), formatter)
+    }
 }
 
 impl<S> LanguageTag<S> {
@@ -355,6 +363,7 @@ mod tests {
         let tag: LanguageTag = "EN-latn".parse()?;
         assert_eq!(format!("{tag}"), "EN-latn");
         assert_eq!(format!("{tag:?}"), "\"EN-latn\"");
+        assert_eq!(format!("{tag:>9}|{tag:<9}|"), "  EN-latn|EN-latn  |");
         Ok(())
     }
 

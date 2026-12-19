@@ -1,7 +1,7 @@
 //! The error of a `-u-` extension that breaks the grammar of Unicode Technical Standard #35 section 3.2.
 
 use crate::located_error::located_error;
-use derive_more::Display;
+use core::fmt;
 
 located_error! {
     /// The first defect of a `-u-` extension (RFC 6067, with the grammar of Unicode Technical Standard #35 section 3.2), or of a text that is not one key, and the byte offset where it is.
@@ -16,26 +16,33 @@ located_error! {
 /// What makes a `-u-` extension, or a text that should be one key, break the grammar of Unicode Technical Standard #35 section 3.2.
 ///
 /// Not exhaustive, because a later release may tell more defects apart.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Display)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum UnicodeParseErrorKind {
     /// The text is empty.
-    #[display("empty input")]
     Empty,
     /// A subtag has no characters, because the text starts or ends with `-` or holds `--`.
-    #[display("empty subtag")]
     EmptySubtag,
     /// A subtag has more than the eight characters every subtag is limited to.
-    #[display("subtag longer than eight characters")]
     SubtagTooLong,
     /// A character other than an ASCII letter, an ASCII digit or `-`.
-    #[display("invalid character '{}'", _0.escape_debug())]
     InvalidCharacter(char),
     /// A subtag stands where only a key can and is not one. A key is a letter or a digit followed by a letter (`ukey = alphanum alpha`).
     ///
     /// Attributes and type subtags have three to eight characters, so in an extension every shorter subtag is a key; `c1` is not one, although RFC 6067 section 2.1 would take any two characters.
-    #[display("invalid key")]
     InvalidKey,
+}
+
+impl fmt::Display for UnicodeParseErrorKind {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            UnicodeParseErrorKind::Empty => formatter.write_str("empty input"),
+            UnicodeParseErrorKind::EmptySubtag => formatter.write_str("empty subtag"),
+            UnicodeParseErrorKind::SubtagTooLong => formatter.write_str("subtag longer than eight characters"),
+            UnicodeParseErrorKind::InvalidCharacter(character) => write!(formatter, "invalid character '{}'", character.escape_debug()),
+            UnicodeParseErrorKind::InvalidKey => formatter.write_str("invalid key"),
+        }
+    }
 }
 
 #[cfg(test)]

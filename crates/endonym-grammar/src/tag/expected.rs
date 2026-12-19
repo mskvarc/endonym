@@ -1,43 +1,49 @@
 //! What the grammar would have accepted at the offset where a tag broke off.
 
 use core::fmt;
-use derive_more::Display;
 
 /// One thing the grammar of RFC 5646 section 2.1 accepts at some position of a tag.
 ///
 /// Exhaustive, because the grammar of RFC 5646 is fixed and a tag can expect nothing else.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Display)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Expected {
     /// A primary language subtag, `2*3ALPHA / 4ALPHA / 5*8ALPHA`.
-    #[display("a language subtag")]
     Language,
     /// An extended language subtag, `3ALPHA`, which only a primary language of two or three letters takes.
-    #[display("an extended language subtag")]
     Extlang,
     /// A script subtag, `4ALPHA`.
-    #[display("a script subtag")]
     Script,
     /// A region subtag, `2ALPHA / 3DIGIT`.
-    #[display("a region subtag")]
     Region,
     /// A variant subtag, `5*8alphanum / (DIGIT 3alphanum)`.
-    #[display("a variant subtag")]
     Variant,
     /// The singleton that starts an extension, an `alphanum` other than `x`.
-    #[display("an extension singleton")]
     Singleton,
     /// A subtag of an extension, `2*8alphanum`.
-    #[display("an extension subtag")]
     ExtensionSubtag,
     /// The singleton `x` that starts private use.
-    #[display("the private use singleton `x`")]
     PrivateUse,
     /// A subtag of private use, `1*8alphanum`.
-    #[display("a private use subtag")]
     PrivateUseSubtag,
     /// The end of the input.
-    #[display("the end of the input")]
     End,
+}
+
+impl fmt::Display for Expected {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Expected::Language => formatter.write_str("a language subtag"),
+            Expected::Extlang => formatter.write_str("an extended language subtag"),
+            Expected::Script => formatter.write_str("a script subtag"),
+            Expected::Region => formatter.write_str("a region subtag"),
+            Expected::Variant => formatter.write_str("a variant subtag"),
+            Expected::Singleton => formatter.write_str("an extension singleton"),
+            Expected::ExtensionSubtag => formatter.write_str("an extension subtag"),
+            Expected::PrivateUse => formatter.write_str("the private use singleton `x`"),
+            Expected::PrivateUseSubtag => formatter.write_str("a private use subtag"),
+            Expected::End => formatter.write_str("the end of the input"),
+        }
+    }
 }
 
 impl Expected {

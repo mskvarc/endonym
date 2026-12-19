@@ -4,7 +4,7 @@ use crate::{
     located_error::located_error,
     tag::{ExpectedSet, MAX_LENGTH},
 };
-use derive_more::Display;
+use core::fmt;
 
 located_error! {
     /// The first defect of a text that is not a well-formed language tag (RFC 5646 section 2.2.9) or subtag, and the byte offset where it is.
@@ -16,41 +16,48 @@ located_error! {
 /// What makes a text not a well-formed language tag or subtag.
 ///
 /// Not exhaustive, because a later release may tell more defects apart.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Display)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum ParseErrorKind {
     /// The text is empty.
-    #[display("empty input")]
     Empty,
     /// A subtag has no characters, because the text starts or ends with `-` or holds `--`.
-    #[display("empty subtag")]
     EmptySubtag,
     /// A subtag has more than the eight characters every subtag is limited to.
-    #[display("subtag longer than eight characters")]
     SubtagTooLong,
     /// A character other than an ASCII letter, an ASCII digit or `-`.
-    #[display("invalid character '{}'", _0.escape_debug())]
     InvalidCharacter(char),
     /// A well-formed subtag in a position where the grammar accepts none of its shape.
-    #[display("expected {expected}")]
     Misplaced {
         /// What the grammar would have accepted at the offset.
         expected: ExpectedSet,
     },
     /// A fourth extended language subtag; the grammar has room for three.
-    #[display("fourth extended language subtag")]
     TooManyExtlangs,
     /// An extension singleton with no subtags after it.
-    #[display("extension without subtags")]
     EmptyExtension,
     /// A private use `x` with no subtags after it.
-    #[display("private use section without subtags")]
     EmptyPrivateUse,
     /// The text is longer than [`MAX_LENGTH`] bytes; the offset is the first byte past the limit.
     ///
     /// The length is checked before anything else, so a text past the limit reports this whatever else is wrong with it, and the offset can fall inside a character.
-    #[display("input past the {}-byte limit", MAX_LENGTH)]
     TooLong,
+}
+
+impl fmt::Display for ParseErrorKind {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            ParseErrorKind::Empty => formatter.write_str("empty input"),
+            ParseErrorKind::EmptySubtag => formatter.write_str("empty subtag"),
+            ParseErrorKind::SubtagTooLong => formatter.write_str("subtag longer than eight characters"),
+            ParseErrorKind::InvalidCharacter(character) => write!(formatter, "invalid character '{}'", character.escape_debug()),
+            ParseErrorKind::Misplaced { expected } => write!(formatter, "expected {expected}"),
+            ParseErrorKind::TooManyExtlangs => formatter.write_str("fourth extended language subtag"),
+            ParseErrorKind::EmptyExtension => formatter.write_str("extension without subtags"),
+            ParseErrorKind::EmptyPrivateUse => formatter.write_str("private use section without subtags"),
+            ParseErrorKind::TooLong => write!(formatter, "input past the {MAX_LENGTH}-byte limit"),
+        }
+    }
 }
 
 #[cfg(test)]

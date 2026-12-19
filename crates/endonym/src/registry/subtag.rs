@@ -1,7 +1,7 @@
 //! A subtag of one of the types the registry has subtag records for.
 
 use crate::subtag::{Extlang, Language, Region, Script, Variant};
-use derive_more::Display;
+use core::fmt;
 
 /// A subtag of one of the five types the registry records subtag by subtag (RFC 5646 section 3.1.3), as [`ValidityError`](crate::registry::ValidityError) and [`Advice`](crate::registry::Advice) name it.
 ///
@@ -16,7 +16,7 @@ use derive_more::Display;
 /// assert_eq!(region.to_string(), "BU");
 /// # Ok::<(), anyhow::Error>(())
 /// ```
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Display)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Subtag {
     /// A primary language subtag, such as the `de` of `de-DE`.
     Language(Language),
@@ -28,6 +28,18 @@ pub enum Subtag {
     Region(Region),
     /// A variant subtag, such as the `1996` of `de-1996`.
     Variant(Variant),
+}
+
+impl fmt::Display for Subtag {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Subtag::Language(subtag) => fmt::Display::fmt(subtag, formatter),
+            Subtag::Extlang(subtag) => fmt::Display::fmt(subtag, formatter),
+            Subtag::Script(subtag) => fmt::Display::fmt(subtag, formatter),
+            Subtag::Region(subtag) => fmt::Display::fmt(subtag, formatter),
+            Subtag::Variant(subtag) => fmt::Display::fmt(subtag, formatter),
+        }
+    }
 }
 
 impl Subtag {

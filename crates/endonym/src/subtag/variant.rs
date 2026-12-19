@@ -4,7 +4,6 @@ use crate::{
     subtag::{subtag_text, subtag_value::subtag_value},
     tag::ParseError,
 };
-use derive_more::Display;
 use endonym_grammar::subtag::variant;
 use tinystr::TinyAsciiStr;
 
@@ -20,7 +19,7 @@ use tinystr::TinyAsciiStr;
 /// assert!("abcd".parse::<Variant>().is_err());
 /// # Ok::<(), anyhow::Error>(())
 /// ```
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Display)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Variant(TinyAsciiStr<8>);
 
 impl Variant {

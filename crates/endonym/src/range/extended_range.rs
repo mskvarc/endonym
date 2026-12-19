@@ -4,7 +4,7 @@ use crate::{
     range::{BasicRange, ParseError, range_text::range_text},
     tag::{Rejected, TagText, comparison::compare_through_key},
 };
-use derive_more::{Debug, Display};
+use core::fmt;
 use endonym_grammar::range::{is_wildcard, parse_extended_range};
 
 /// An extended language range (RFC 4647 section 2.2), `(1*8ALPHA / "*") *("-" (1*8alphanum / "*"))`, held as its text in the storage `S`.
@@ -20,14 +20,23 @@ use endonym_grammar::range::{is_wildcard, parse_extended_range};
 /// assert!("de-*x".parse::<ExtendedRange>().is_err());
 /// # Ok::<(), anyhow::Error>(())
 /// ```
-#[derive(Clone, Copy, Debug, Display)]
-#[debug("{:?}", self.as_str())]
-#[debug(bound(S: AsRef<str>))]
-#[display("{}", self.as_str())]
-#[display(bound(S: AsRef<str>))]
+#[derive(Clone, Copy)]
 pub struct ExtendedRange<S = TagText> {
     /// The range as written.
     text: S,
+}
+
+// Shows the text as written, as `str` shows it, where a derive would show the storage.
+impl<S: AsRef<str>> fmt::Debug for ExtendedRange<S> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        fmt::Debug::fmt(self.as_str(), formatter)
+    }
+}
+
+impl<S: AsRef<str>> fmt::Display for ExtendedRange<S> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        fmt::Display::fmt(self.as_str(), formatter)
+    }
 }
 
 impl<S: AsRef<str>> ExtendedRange<S> {

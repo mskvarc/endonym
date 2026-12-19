@@ -4,7 +4,7 @@ use crate::{
     subtag::{Extlang, Language, Region, Script, Singleton, Subtags, Variant},
     tag::{Extension, Extensions, PrivateUse},
 };
-use derive_more::{Debug, Display};
+use core::fmt;
 use endonym_grammar::tag::{ExtensionSplit, Layout};
 
 /// A normal tag, a `langtag` of RFC 5646 section 2.1, read through its components.
@@ -25,9 +25,7 @@ use endonym_grammar::tag::{ExtensionSplit, Layout};
 /// assert_eq!(normal.variants().len(), 0);
 /// # Ok::<(), anyhow::Error>(())
 /// ```
-#[derive(Clone, Copy, Debug, Display)]
-#[debug("NormalTag({:?})", self.text)]
-#[display("{}", self.text)]
+#[derive(Clone, Copy)]
 pub struct NormalTag<'a> {
     /// The primary language subtag that opens the tag, held in lowercase.
     language: Language,
@@ -45,6 +43,19 @@ pub struct NormalTag<'a> {
     layout: Layout,
     /// The section from `x` to the end of the tag; `None` when the tag closes without one.
     private_use: Option<PrivateUse<'a>>,
+}
+
+// Shows the text, where a derive would show the parts it is read through.
+impl fmt::Debug for NormalTag<'_> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(formatter, "NormalTag({:?})", self.text)
+    }
+}
+
+impl fmt::Display for NormalTag<'_> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        fmt::Display::fmt(self.text, formatter)
+    }
 }
 
 impl<'a> NormalTag<'a> {

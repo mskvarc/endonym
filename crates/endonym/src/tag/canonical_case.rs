@@ -15,8 +15,7 @@ use smol_str::ToSmolStr;
 /// assert_eq!(tag.canonical_case().to_string(), "en-Latn-US-x-priv");
 /// # Ok::<(), anyhow::Error>(())
 /// ```
-#[derive(Clone, Copy, derive_more::Debug)]
-#[debug("CanonicalCase(\"{self}\")")]
+#[derive(Clone, Copy)]
 pub struct CanonicalCase<'a> {
     /// The tag as written.
     text: &'a str,
@@ -48,6 +47,13 @@ impl Display for CanonicalCase<'_> {
             return formatter.pad(&text);
         }
         self.write_to(formatter)
+    }
+}
+
+// Shows the text in canonical case, where a derive would show the text as written and the layout.
+impl fmt::Debug for CanonicalCase<'_> {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> fmt::Result {
+        write!(formatter, "CanonicalCase(\"{self}\")")
     }
 }
 
