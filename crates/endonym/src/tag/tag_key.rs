@@ -4,8 +4,8 @@ use core::{
     cmp::Ordering,
     fmt,
     hash::{Hash, Hasher},
+    ptr,
 };
-use ref_cast::{RefCastCustom, ref_cast_custom};
 
 /// How many bytes of text one hashed word holds.
 const WORD: usize = 8;
@@ -24,15 +24,17 @@ const WORD: usize = 8;
 /// assert_eq!(TagKey::new("sr-Latn"), TagKey::new("SR-LATN"));
 /// # Ok::<(), anyhow::Error>(())
 /// ```
-#[derive(RefCastCustom)]
 #[repr(transparent)]
 pub struct TagKey(str);
 
 impl TagKey {
     /// The key of `text`.
-    #[ref_cast_custom]
     #[must_use]
-    pub const fn new(text: &str) -> &TagKey;
+    #[expect(unsafe_code, reason = "a `&str` becomes a `&TagKey` only through a pointer cast")]
+    pub const fn new(text: &str) -> &TagKey {
+        // Sound, because `TagKey` is `repr(transparent)` over `str`, so both have one layout and the same pointer metadata, and the reference keeps the lifetime of `text`.
+        unsafe { &*(ptr::from_ref(text) as *const TagKey) }
+    }
 
     /// The text as given.
     #[must_use]
@@ -96,8 +98,8 @@ mod tests {
     extern crate std;
 
     use crate::tag::TagKey;
-    use core::{cmp::Ordering, hash::BuildHasher};
-    use std::hash::RandomState;
+    use core::{cmp::Ordering, hash::BuildHasher, ptr};
+    use std::{hash::RandomState, string::String};
 
     #[test]
     fn keys_that_differ_only_in_case_are_equal_and_hash_equal() {
@@ -123,6 +125,13 @@ mod tests {
         assert_ne!(TagKey::new("en"), TagKey::new("en-US"));
         assert_ne!(TagKey::new("de-AT"), TagKey::new("de-CH"));
         assert_ne!(state.hash_one(TagKey::new("abcdefgh")), state.hash_one(TagKey::new("abcdefgh-")));
+    }
+
+    #[test]
+    fn a_key_views_its_text_without_a_copy() {
+        let text = String::from("zh-Hant-TW");
+        assert!(ptr::eq(TagKey::new(&text).as_str(), text.as_str()));
+        assert_eq!(TagKey::new("").as_str(), "");
     }
 
     #[test]
