@@ -7,7 +7,7 @@ use crate::{
     tag::{LanguageTag, NormalTag, ParseError, StructureError, TagKey},
 };
 use alloc::{collections::BTreeSet, vec::Vec};
-use thiserror::Error;
+use core::{error::Error, fmt};
 
 /// Why a tag has no canonical form, or no extlang form, against a registry (RFC 5646 section 4.5).
 ///
@@ -31,18 +31,48 @@ use thiserror::Error;
 /// );
 /// # Ok::<(), anyhow::Error>(())
 /// ```
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Error)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum CanonicalFormError {
     /// The tag repeats a variant or a singleton, or has an extended language subtag in a reserved position. Section 4.5 starts from a valid tag.
-    #[error(transparent)]
-    Structure(#[from] StructureError),
+    Structure(StructureError),
     /// The form is no well-formed tag (RFC 5646 section 2.1), because it is longer than [`MAX_LENGTH`](crate::tag::MAX_LENGTH) bytes or is put together from a preferred value or a prefix of a loaded registry that does not fit where it goes. The offset is counted in the text of the form.
-    #[error(transparent)]
-    Malformed(#[from] ParseError),
+    Malformed(ParseError),
     /// The preferred values of a loaded registry replace one another in a cycle, so the tag never settles; RFC 5646 section 3.1.7 rules such chains out of the registry.
-    #[error("the registry's preferred values replace one another in a cycle")]
     PreferredValueCycle,
+}
+
+impl fmt::Display for CanonicalFormError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            CanonicalFormError::Structure(error) => fmt::Display::fmt(error, formatter),
+            CanonicalFormError::Malformed(error) => fmt::Display::fmt(error, formatter),
+            CanonicalFormError::PreferredValueCycle => formatter.write_str("the registry's preferred values replace one another in a cycle"),
+        }
+    }
+}
+
+// The wrapped errors stand for the canonical form error, so their source is its source.
+impl Error for CanonicalFormError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            CanonicalFormError::Structure(error) => error.source(),
+            CanonicalFormError::Malformed(error) => error.source(),
+            CanonicalFormError::PreferredValueCycle => None,
+        }
+    }
+}
+
+impl From<StructureError> for CanonicalFormError {
+    fn from(error: StructureError) -> CanonicalFormError {
+        CanonicalFormError::Structure(error)
+    }
+}
+
+impl From<ParseError> for CanonicalFormError {
+    fn from(error: ParseError) -> CanonicalFormError {
+        CanonicalFormError::Malformed(error)
+    }
 }
 
 /// The canonical form of `tag` against `registry` (RFC 5646 section 4.5), in the case section 2.1.1 recommends.

@@ -9,14 +9,21 @@
 macro_rules! located_error {
     ($(#[$attribute:meta])* pub struct $name:ident($kind:ident), offset: $offset:literal $(, $capability:ident)* $(,)?) => {
         $(#[$attribute])*
-        #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, thiserror::Error)]
-        #[error("{kind} at byte {offset}")]
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
         pub struct $name {
             #[doc = $offset]
             offset: usize,
             /// What the defect is.
             kind: $kind,
         }
+
+        impl ::core::fmt::Display for $name {
+            fn fmt(&self, formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+                ::core::write!(formatter, "{} at byte {}", self.kind, self.offset)
+            }
+        }
+
+        impl ::core::error::Error for $name {}
 
         impl $name {
             /// The defect `kind` at byte `offset`.

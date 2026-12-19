@@ -5,7 +5,7 @@ use crate::{
     subtag::{Extlang, Variant, subtags::located},
     tag::{LanguageTag, StructureError},
 };
-use thiserror::Error;
+use core::{error::Error, fmt};
 
 /// Why a well-formed tag is not valid as of a registry's date (RFC 5646 section 2.2.9).
 ///
@@ -27,11 +27,10 @@ use thiserror::Error;
 /// );
 /// # Ok::<(), anyhow::Error>(())
 /// ```
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Error)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum ValidityError {
     /// A language, script, region or variant subtag that the registry does not register in its position, alone or in a range, or an extended language subtag that is no extended language subtag there.
-    #[error("{kind} subtag `{subtag}` at byte {offset} is not in the registry", kind = .subtag.type_name())]
     Unregistered {
         /// The unregistered subtag, tagged with the position it holds in the tag, such as `Subtag::Region` for the `AB` of `de-AB`.
         subtag: Subtag,
@@ -39,8 +38,34 @@ pub enum ValidityError {
         offset: usize,
     },
     /// A defect the registry has no say in, which is a repeated variant or singleton or an extended language subtag in a reserved position.
-    #[error(transparent)]
-    Structure(#[from] StructureError),
+    Structure(StructureError),
+}
+
+impl fmt::Display for ValidityError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            ValidityError::Unregistered { subtag, offset } => {
+                write!(formatter, "{} subtag `{subtag}` at byte {offset} is not in the registry", subtag.type_name())
+            }
+            ValidityError::Structure(error) => fmt::Display::fmt(error, formatter),
+        }
+    }
+}
+
+// The wrapped error stands for the validity error, so its source is the validity error's source.
+impl Error for ValidityError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            ValidityError::Unregistered { .. } => None,
+            ValidityError::Structure(error) => error.source(),
+        }
+    }
+}
+
+impl From<StructureError> for ValidityError {
+    fn from(error: StructureError) -> ValidityError {
+        ValidityError::Structure(error)
+    }
 }
 
 /// Checks that `tag` is valid as of the date of `registry` (RFC 5646 section 2.2.9). A valid tag is grandfathered or private use, or has its primary language, extended language, script, region and variant subtags all in the registry and repeats no variant or singleton.

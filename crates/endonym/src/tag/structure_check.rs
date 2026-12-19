@@ -5,7 +5,7 @@ use crate::{
     tag::{LanguageTag, TagKind},
 };
 use alloc::collections::BTreeSet;
-use thiserror::Error;
+use core::{error::Error, fmt};
 
 /// A defect that makes a well-formed tag invalid whatever the IANA Language Subtag Registry holds.
 ///
@@ -25,11 +25,10 @@ use thiserror::Error;
 /// assert_eq!(LanguageTag::parse("de-1996")?.check_structure(), Ok(()));
 /// # Ok::<(), anyhow::Error>(())
 /// ```
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Error)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum StructureError {
     /// A variant occurs twice, which RFC 5646 section 2.2.5 rule 5 forbids; the variant is the first to repeat an earlier one.
-    #[error("variant `{variant}` repeated at byte {offset}")]
     DuplicateVariant {
         /// The repeated variant in lowercase, such as `1996` for `de-1996-1996`.
         variant: Variant,
@@ -37,7 +36,6 @@ pub enum StructureError {
         offset: usize,
     },
     /// Two extensions start with the same singleton, which RFC 5646 section 2.2.6 rule 3 forbids; the singleton is the first to repeat an earlier one.
-    #[error("extension singleton `{singleton}` repeated at byte {offset}")]
     DuplicateSingleton {
         /// The repeated singleton in lowercase, such as `a` for `ar-a-aaa-A-bbb`.
         singleton: Singleton,
@@ -45,7 +43,6 @@ pub enum StructureError {
         offset: usize,
     },
     /// An extended language subtag in the second or third position, which RFC 5646 section 2.2.2 rule 4 reserves permanently; the subtag is the first in such a position.
-    #[error("extended language subtag `{extlang}` in a reserved position at byte {offset}")]
     ReservedExtlang {
         /// The extended language subtag in lowercase, such as `yue` for `zh-cmn-yue`.
         extlang: Extlang,
@@ -53,6 +50,22 @@ pub enum StructureError {
         offset: usize,
     },
 }
+
+impl fmt::Display for StructureError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            StructureError::DuplicateVariant { variant, offset } => write!(formatter, "variant `{variant}` repeated at byte {offset}"),
+            StructureError::DuplicateSingleton { singleton, offset } => {
+                write!(formatter, "extension singleton `{singleton}` repeated at byte {offset}")
+            }
+            StructureError::ReservedExtlang { extlang, offset } => {
+                write!(formatter, "extended language subtag `{extlang}` in a reserved position at byte {offset}")
+            }
+        }
+    }
+}
+
+impl Error for StructureError {}
 
 impl StructureError {
     /// Byte offset of the defect in the tag.

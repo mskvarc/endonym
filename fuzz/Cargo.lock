@@ -33,7 +33,6 @@ dependencies = [
  "endonym-grammar",
  "endonym-macros",
  "smol_str",
- "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -51,7 +50,6 @@ dependencies = [
 name = "endonym-grammar"
 version = "0.1.0"
 dependencies = [
- "thiserror 2.0.21",
  "winnow",
 ]
 

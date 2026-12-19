@@ -1,7 +1,7 @@
 //! A text refused as a language tag or range, returned to the caller with the reason.
 
 use crate::tag::ParseError;
-use thiserror::Error;
+use core::{error::Error, fmt};
 
 /// A text that [`LanguageTag::parse`](crate::tag::LanguageTag::parse), [`BasicRange::parse`](crate::range::BasicRange::parse) or [`ExtendedRange::parse`](crate::range::ExtendedRange::parse) refused, returned with the error `E` that says why, so an owned input is not lost.
 ///
@@ -21,14 +21,21 @@ use thiserror::Error;
 /// );
 /// # Ok::<(), anyhow::Error>(())
 /// ```
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Error)]
-#[error("{error}")]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Rejected<S, E = ParseError> {
     /// The text as given.
     input: S,
     /// Why the text was refused.
     error: E,
 }
+
+impl<S, E: fmt::Display> fmt::Display for Rejected<S, E> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        fmt::Display::fmt(&self.error, formatter)
+    }
+}
+
+impl<S: fmt::Debug, E: fmt::Debug + fmt::Display> Error for Rejected<S, E> {}
 
 impl<S, E> Rejected<S, E> {
     /// The text `input`, refused for `error`.
