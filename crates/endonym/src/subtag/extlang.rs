@@ -1,11 +1,10 @@
 //! The extended language subtag.
 
 use crate::{
-    subtag::{subtag_text, subtag_value::subtag_value},
+    subtag::{subtag_text, subtag_text::SubtagText, subtag_value::subtag_value},
     tag::ParseError,
 };
 use endonym_grammar::subtag::extlang;
-use tinystr::TinyAsciiStr;
 
 /// An extended language subtag (RFC 5646 section 2.2.2), such as the `yue` of `zh-yue-HK`, held in lowercase.
 ///
@@ -20,7 +19,7 @@ use tinystr::TinyAsciiStr;
 /// # Ok::<(), anyhow::Error>(())
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct Extlang(TinyAsciiStr<3>);
+pub struct Extlang(SubtagText<3>);
 
 impl Extlang {
     /// The extended language subtag `text`, which the grammar has checked.

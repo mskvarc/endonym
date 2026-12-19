@@ -1,11 +1,10 @@
 //! The singleton that starts an extension.
 
 use crate::{
-    subtag::{subtag_text, subtag_value::subtag_value},
+    subtag::{subtag_text, subtag_text::SubtagText, subtag_value::subtag_value},
     tag::ParseError,
 };
 use endonym_grammar::subtag::singleton;
-use tinystr::TinyAsciiStr;
 
 /// The singleton that starts an extension (RFC 5646 section 2.2.6), which is an ASCII digit or an ASCII letter other than `x`, held in lowercase.
 ///
@@ -21,7 +20,7 @@ use tinystr::TinyAsciiStr;
 /// # Ok::<(), anyhow::Error>(())
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct Singleton(TinyAsciiStr<1>);
+pub struct Singleton(SubtagText<1>);
 
 impl Singleton {
     /// `u`, the singleton of the Unicode locale extension (RFC 6067).

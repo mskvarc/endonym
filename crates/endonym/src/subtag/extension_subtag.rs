@@ -1,11 +1,10 @@
 //! The subtag of an extension.
 
 use crate::{
-    subtag::{subtag_text, subtag_value::subtag_value},
+    subtag::{subtag_text, subtag_text::SubtagText, subtag_value::subtag_value},
     tag::ParseError,
 };
 use endonym_grammar::subtag::extension_subtag;
-use tinystr::TinyAsciiStr;
 
 /// A subtag of an extension (RFC 5646 section 2.2.6), such as the `gregory` of `en-u-ca-gregory`, held in lowercase.
 ///
@@ -20,7 +19,7 @@ use tinystr::TinyAsciiStr;
 /// # Ok::<(), anyhow::Error>(())
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct ExtensionSubtag(TinyAsciiStr<8>);
+pub struct ExtensionSubtag(SubtagText<8>);
 
 impl ExtensionSubtag {
     /// The extension subtag `text`, which the grammar has checked.

@@ -23,7 +23,6 @@ ref-cast = "1.0.27"
 serde = { version = "1.0.230", default-features = false, features = ["alloc"], optional = true }
 smol_str = { version = "0.3.7", default-features = false }
 thiserror = { version = "2.0.21", default-features = false }
-tinystr = { version = "0.8.5", default-features = false }
 
 [features]
 # The IANA Language Subtag Registry loaded at runtime, and validity, advice and the canonical and extlang forms against it; records carry dates but no free text.

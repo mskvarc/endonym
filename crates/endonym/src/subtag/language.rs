@@ -1,11 +1,10 @@
 //! The primary language subtag.
 
 use crate::{
-    subtag::{subtag_text, subtag_value::subtag_value},
+    subtag::{subtag_text, subtag_text::SubtagText, subtag_value::subtag_value},
     tag::ParseError,
 };
 use endonym_grammar::subtag::language;
-use tinystr::TinyAsciiStr;
 
 /// A primary language subtag (RFC 5646 section 2.2.1), such as `en`, `gsw` or `root`, held in lowercase.
 ///
@@ -21,7 +20,7 @@ use tinystr::TinyAsciiStr;
 /// # Ok::<(), anyhow::Error>(())
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct Language(TinyAsciiStr<8>);
+pub struct Language(SubtagText<8>);
 
 impl Language {
     /// The language subtag `text`, which the grammar has checked.
@@ -46,7 +45,7 @@ impl Language {
     /// ```
     #[must_use]
     pub const fn is_private_use(self) -> bool {
-        matches!(self.0.as_utf8(), [b'q', b'a'..=b't', _])
+        matches!(self.0.as_bytes(), [b'q', b'a'..=b't', _])
     }
 
     /// Whether the subtag has four letters, a length RFC 5646 section 2.2.1 reserves for future standardization.
@@ -60,7 +59,7 @@ impl Language {
     /// ```
     #[must_use]
     pub const fn is_reserved(self) -> bool {
-        self.0.len() == 4
+        self.0.as_bytes().len() == 4
     }
 }
 

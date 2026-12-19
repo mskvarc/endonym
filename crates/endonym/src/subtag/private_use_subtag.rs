@@ -1,11 +1,10 @@
 //! The subtag of a private use section.
 
 use crate::{
-    subtag::{subtag_text, subtag_value::subtag_value},
+    subtag::{subtag_text, subtag_text::SubtagText, subtag_value::subtag_value},
     tag::ParseError,
 };
 use endonym_grammar::subtag::private_use_subtag;
-use tinystr::TinyAsciiStr;
 
 /// A subtag of a private use section (RFC 5646 section 2.2.7), such as the `phonebk` of `de-CH-x-phonebk`, held in lowercase.
 ///
@@ -20,7 +19,7 @@ use tinystr::TinyAsciiStr;
 /// # Ok::<(), anyhow::Error>(())
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct PrivateUseSubtag(TinyAsciiStr<8>);
+pub struct PrivateUseSubtag(SubtagText<8>);
 
 impl PrivateUseSubtag {
     /// The private use subtag `text`, which the grammar has checked.

@@ -2,10 +2,9 @@
 
 use crate::{
     extension::UnicodeParseError,
-    subtag::{subtag_text, subtag_value::subtag_value},
+    subtag::{subtag_text, subtag_text::SubtagText, subtag_value::subtag_value},
 };
 use endonym_grammar::extension::key;
-use tinystr::TinyAsciiStr;
 
 /// The key that starts a keyword of the `-u-` extension, such as the `ca` of `en-u-ca-gregory`, held in lowercase.
 ///
@@ -20,7 +19,7 @@ use tinystr::TinyAsciiStr;
 /// # Ok::<(), anyhow::Error>(())
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct Key(TinyAsciiStr<2>);
+pub struct Key(SubtagText<2>);
 
 impl Key {
     /// The key `text`, which the grammar has checked.

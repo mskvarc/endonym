@@ -18,7 +18,7 @@ endonym-macros = { path = "crates/endonym-macros", version = "=0.1.0" }
 [workspace.lints.rust]
 missing_docs = "deny"
 unreachable_pub = "deny"
-unsafe_code = "forbid"
+unsafe_code = "deny"
 unused_qualifications = "deny"
 
 [workspace.lints.clippy]

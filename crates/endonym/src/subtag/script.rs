@@ -1,11 +1,10 @@
 //! The script subtag.
 
 use crate::{
-    subtag::{subtag_text, subtag_value::subtag_value},
+    subtag::{subtag_text, subtag_text::SubtagText, subtag_value::subtag_value},
     tag::ParseError,
 };
 use endonym_grammar::subtag::script;
-use tinystr::TinyAsciiStr;
 
 /// A script subtag (RFC 5646 section 2.2.3), such as `Latn` or `Hant`, held in titlecase.
 ///
@@ -20,7 +19,7 @@ use tinystr::TinyAsciiStr;
 /// # Ok::<(), anyhow::Error>(())
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct Script(TinyAsciiStr<4>);
+pub struct Script(SubtagText<4>);
 
 impl Script {
     /// The script subtag `text`, which the grammar has checked.
@@ -45,7 +44,7 @@ impl Script {
     /// ```
     #[must_use]
     pub const fn is_private_use(self) -> bool {
-        matches!(self.0.as_utf8(), [b'Q', b'a', b'a', b'a'..=b'z'] | [b'Q', b'a', b'b', b'a'..=b'x'])
+        matches!(self.0.as_bytes(), [b'Q', b'a', b'a', b'a'..=b'z'] | [b'Q', b'a', b'b', b'a'..=b'x'])
     }
 }
 

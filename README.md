@@ -34,7 +34,7 @@ A language tag names a human language or a locale, as in `en`, `de-CH-1901` or `
 
 - Every well-formed tag of RFC 5646 of up to 65,535 bytes parses, grandfathered and private use tags included. Any other text is refused with the byte offset and the reason of its first defect. The `-u-` extension (RFC 6067) and the `-t-` extension (RFC 6497) are read through typed values.
 - A tag keeps its text as written and where each of its components lies, so reading a component never parses again. `LanguageTag<&str>` borrows the text, and the default `LanguageTag` clones without allocating.
-- No input makes any function panic, and the crates' source holds no `unsafe` code. The crate is `no_std` with `alloc`.
+- No input makes any function panic. `unsafe` code is denied except in the one function that reads a subtag's ASCII bytes as text, which allows it by name with its reason. The crate is `no_std` with `alloc`.
 - The IANA Language Subtag Registry of File-Date 2026-11-30 can be compiled in, and a newer one loads at runtime from the file IANA publishes.
 
 ## Usage

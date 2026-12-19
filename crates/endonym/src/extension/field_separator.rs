@@ -2,10 +2,9 @@
 
 use crate::{
     extension::TransformedParseError,
-    subtag::{subtag_text, subtag_value::subtag_value},
+    subtag::{subtag_text, subtag_text::SubtagText, subtag_value::subtag_value},
 };
 use endonym_grammar::extension::field_separator;
-use tinystr::TinyAsciiStr;
 
 /// The separator that starts a field of the `-t-` extension, such as the `m0` of `ja-t-it-m0-ungegn`, held in lowercase.
 ///
@@ -20,7 +19,7 @@ use tinystr::TinyAsciiStr;
 /// # Ok::<(), anyhow::Error>(())
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct FieldSeparator(TinyAsciiStr<2>);
+pub struct FieldSeparator(SubtagText<2>);
 
 impl FieldSeparator {
     /// The field separator `text`, which the grammar has checked.

@@ -70,7 +70,7 @@ members = ["."]
 [lints.rust]
 missing_docs = "deny"
 unreachable_pub = "deny"
-unsafe_code = "forbid"
+unsafe_code = "deny"
 unused_qualifications = "deny"
 
 [lints.clippy]

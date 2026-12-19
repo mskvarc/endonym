@@ -1,4 +1,4 @@
-# Permissive-only allow list. Unicode-3.0 is the licence of the ICU4X crates, tinystr among them.
+# Permissive-only allow list. Unicode-3.0 covers the Unicode data in unicode-ident, which the proc-macro crates use.
 
 [graph]
 all-features = true

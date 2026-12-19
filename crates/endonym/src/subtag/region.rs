@@ -1,11 +1,10 @@
 //! The region subtag.
 
 use crate::{
-    subtag::{subtag_text, subtag_value::subtag_value},
+    subtag::{subtag_text, subtag_text::SubtagText, subtag_value::subtag_value},
     tag::ParseError,
 };
 use endonym_grammar::subtag::region;
-use tinystr::TinyAsciiStr;
 
 /// A region subtag (RFC 5646 section 2.2.4) of two letters, such as `US`, held in uppercase, or of three digits, such as `419`.
 ///
@@ -21,7 +20,7 @@ use tinystr::TinyAsciiStr;
 /// # Ok::<(), anyhow::Error>(())
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct Region(TinyAsciiStr<3>);
+pub struct Region(SubtagText<3>);
 
 impl Region {
     /// The region subtag `text`, which the grammar has checked.
@@ -46,13 +45,13 @@ impl Region {
     /// ```
     #[must_use]
     pub const fn is_private_use(self) -> bool {
-        matches!(self.0.as_utf8(), [b'A', b'A'] | [b'Q', b'M'..=b'Z'] | [b'X', b'A'..=b'Z'] | [b'Z', b'Z'])
+        matches!(self.0.as_bytes(), [b'A', b'A'] | [b'Q', b'M'..=b'Z'] | [b'X', b'A'..=b'Z'] | [b'Z', b'Z'])
     }
 
     /// Whether the subtag is three digits, a UN M.49 area code (RFC 5646 section 2.2.4) such as `419` for Latin America and the Caribbean.
     #[must_use]
     pub const fn is_un_m49(self) -> bool {
-        self.0.is_ascii_numeric()
+        matches!(self.0.as_bytes(), [b'0'..=b'9', b'0'..=b'9', b'0'..=b'9'])
     }
 }
 

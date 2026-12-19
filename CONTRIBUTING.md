@@ -11,7 +11,7 @@ Every review comes back to these, so read them before you write code.
 - The crates implement BCP 47 as RFC 5646 (language tags), RFC 4647 (language ranges and matching), RFC 6067 and RFC 6497 (the `-u-` and `-t-` extensions) and the IANA Language Subtag Registry (validity and canonical form) define it. A change to tag behaviour cites the RFC section that justifies it.
 - Every public item is a SemVer commitment.
 - Every syntax the crates read is parsed by the winnow grammar in `endonym-grammar`, and nowhere else.
-- The crates have no panic a caller can reach, no global state and no `unsafe` in the source. `endonym` and `endonym-grammar` are `no_std`.
+- The crates have no panic a caller can reach and no global state. `unsafe_code` is denied, and an `unsafe` block sits alone in the smallest function that needs it, which carries `#[expect(unsafe_code, reason = "...")]` and a comment saying why the block is sound. `endonym` and `endonym-grammar` are `no_std`.
 
 ## Reporting a Bug
 

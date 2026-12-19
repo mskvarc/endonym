@@ -1,11 +1,10 @@
 //! The variant subtag.
 
 use crate::{
-    subtag::{subtag_text, subtag_value::subtag_value},
+    subtag::{subtag_text, subtag_text::SubtagText, subtag_value::subtag_value},
     tag::ParseError,
 };
 use endonym_grammar::subtag::variant;
-use tinystr::TinyAsciiStr;
 
 /// A variant subtag (RFC 5646 section 2.2.5), such as `rozaj` or `1996`, held in lowercase.
 ///
@@ -20,7 +19,7 @@ use tinystr::TinyAsciiStr;
 /// # Ok::<(), anyhow::Error>(())
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct Variant(TinyAsciiStr<8>);
+pub struct Variant(SubtagText<8>);
 
 impl Variant {
     /// The variant subtag `text`, which the grammar has checked.
