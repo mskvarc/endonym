@@ -21,14 +21,16 @@ use crate::{
 ///
 /// ```
 /// use endonym::registry::{BundledRegistry, SubtagRegistry};
-/// use jiff::civil::date;
 ///
 /// let registry = BundledRegistry;
 /// let record = registry
 ///     .language("iw".parse()?)
 ///     .ok_or_else(|| anyhow::anyhow!("iw is a registered language"))?;
 /// assert_eq!(record.preferred_value(), Some("he".parse()?));
-/// assert_eq!(record.deprecated(), Some(date(1989, 1, 1)));
+/// assert_eq!(
+///     record.deprecated().map(|date| date.to_string()).as_deref(),
+///     Some("1989-01-01")
+/// );
 /// # Ok::<(), anyhow::Error>(())
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]

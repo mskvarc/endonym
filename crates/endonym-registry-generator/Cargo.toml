@@ -12,7 +12,6 @@ publish = false
 anyhow = "1.0.105"
 endonym = { workspace = true, features = ["registry-descriptions"] }
 endonym-grammar.workspace = true
-jiff = { version = "1.1.1", default-features = false }
 thiserror = "2.0.21"
 
 # The tests compare the bundled tables with the data file; the generator itself builds without them, so it can rewrite tables that no longer compile.

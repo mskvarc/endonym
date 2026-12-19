@@ -1,12 +1,11 @@
 //! The fields of one registry record, looked up by name and read into typed values.
 
 use crate::{
-    registry::{FieldName, LoadError, Scope, SubtagRange, field_value::FieldValue, record_type::RecordType, subtag_value::SubtagValue},
+    registry::{Date, FieldName, LoadError, Scope, SubtagRange, field_value::FieldValue, record_type::RecordType, subtag_value::SubtagValue},
     tag::{LanguageTag, ParseError},
 };
 use alloc::vec::Vec;
 use endonym_grammar::record_jar::{FieldBody, FieldSpan, RecordSpan};
-use jiff::civil::Date;
 
 /// One record of a registry text, its fields found by name.
 ///
@@ -242,15 +241,10 @@ fn parse_text<T: FieldValue>(text: &str, offset: usize, name: FieldName) -> Resu
 
 /// The date `body` of the field `name` writes.
 fn date(body: FieldBody<'_>, name: FieldName) -> Result<Date, LoadError> {
-    let date = body.full_date()?;
-    let no_day = || LoadError::InvalidDate {
+    Date::from_full_date(body.full_date()?).ok_or(LoadError::InvalidDate {
         field: name,
         offset: body.offset(),
-    };
-    let year = i16::try_from(date.year()).map_err(|_| no_day())?;
-    let month = i8::try_from(date.month()).map_err(|_| no_day())?;
-    let day = i8::try_from(date.day()).map_err(|_| no_day())?;
-    Date::new(year, month, day).map_err(|_| no_day())
+    })
 }
 
 #[cfg(test)]
@@ -259,9 +253,9 @@ pub(crate) mod tests {
         registry::{FieldName, LoadError, Scope, SubtagRange, record_reader::RecordReader, record_type::RecordType},
         subtag::{Language, Region, Script},
     };
+    use alloc::string::ToString;
     use anyhow::Error;
     use endonym_grammar::record_jar::parse_record_jar;
-    use jiff::civil::Date;
 
     /// The reader of the one record of `text`.
     pub(crate) fn reader(text: &str) -> anyhow::Result<RecordReader<'_>> {
@@ -318,7 +312,7 @@ pub(crate) mod tests {
 
     #[test]
     fn dates_are_full_dates_of_days_of_the_calendar() -> anyhow::Result<()> {
-        assert_eq!(reader("Added: 2005-10-16\n")?.required_date(FieldName::Added)?, Date::new(2005, 10, 16)?);
+        assert_eq!(reader("Added: 2005-10-16\n")?.required_date(FieldName::Added)?.to_string(), "2005-10-16");
         assert!(matches!(
             reader("Added: 2005-02-30\n")?.required_date(FieldName::Added),
             Err(LoadError::InvalidDate {

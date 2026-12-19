@@ -5,12 +5,10 @@ use endonym::{
     tag::{LanguageTag, TagKey},
 };
 use endonym_registry_generator::REGISTRY;
-use jiff::civil::Date;
 
 #[test]
-fn the_file_date_is_2026_11_30() -> anyhow::Result<()> {
-    assert_eq!(BundledRegistry.file_date(), Date::new(2026, 11, 30)?);
-    Ok(())
+fn the_file_date_is_2026_11_30() {
+    assert_eq!(BundledRegistry.file_date().to_string(), "2026-11-30");
 }
 
 #[test]
@@ -113,7 +111,10 @@ fn a_record_answers_with_its_fields() -> anyhow::Result<()> {
     assert_eq!(registry.language("zh".parse()?).map(LanguageRecord::scope), Some(Scope::Macrolanguage));
     let heploc = registry.variant("heploc".parse()?);
     assert_eq!(heploc.and_then(VariantRecord::preferred_value), Some("alalc97".parse()?));
-    assert_eq!(heploc.and_then(VariantRecord::deprecated), Some(Date::new(2010, 2, 7)?));
+    assert_eq!(
+        heploc.and_then(VariantRecord::deprecated).map(|date| date.to_string()).as_deref(),
+        Some("2010-02-07")
+    );
     let oed = registry.whole_tag(TagKey::new("en-GB-oed"));
     assert_eq!(oed.and_then(|record| record.preferred_value()).map(LanguageTag::as_str), Some("en-GB-oxendict"));
     Ok(())

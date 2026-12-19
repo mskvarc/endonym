@@ -27,6 +27,7 @@
 //! - [`LanguageRecord`], [`ExtlangRecord`], [`ScriptRecord`], [`RegionRecord`] and [`VariantRecord`]: the subtag records, each registering a subtag or a [`SubtagRange`].
 //! - [`WholeTagRecord`]: the grandfathered and redundant tag records.
 //! - [`Scope`]: the kind of language code of a language or extended language record.
+//! - [`Date`]: the day a record was added or deprecated, and the registry's `File-Date`.
 #![cfg_attr(
     feature = "registry-descriptions",
     doc = "- [`TextFields`](struct@TextFields): the descriptions and comments of a record, with the `registry-descriptions` feature."
@@ -51,6 +52,7 @@ mod advice;
 #[cfg(feature = "bundled-registry")]
 mod bundled_registry;
 mod canonical_form;
+mod date;
 mod extension_form;
 mod extlang_form;
 mod extlang_record;
@@ -85,6 +87,7 @@ pub use advice::{Advice, advise};
 #[cfg(feature = "bundled-registry")]
 pub use bundled_registry::BundledRegistry;
 pub use canonical_form::{CanonicalFormError, canonical_form};
+pub use date::Date;
 pub use endonym_grammar::record_jar::{ParseError, ParseErrorKind};
 pub use extlang_form::extlang_form;
 pub use extlang_record::ExtlangRecord;

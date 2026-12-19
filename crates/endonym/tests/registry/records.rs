@@ -1,7 +1,11 @@
 //! The dates, scope and text of RFC 5646 section 3.1, as the accessors of the bundled registry's records give them.
 
-use endonym::registry::{BundledRegistry, LanguageRecord, Scope, SubtagRegistry};
-use jiff::civil::date;
+use endonym::registry::{BundledRegistry, Date, LanguageRecord, Scope, SubtagRegistry};
+
+/// The year, month and day of `date`.
+const fn ymd(date: Date) -> (u16, u8, u8) {
+    (date.year(), date.month(), date.day())
+}
 
 /// 'und' is special, 'gem' a collection, and a language without a Scope field an individual language (RFC 5646 section 3.1.11).
 #[test]
@@ -24,12 +28,12 @@ fn a_record_gives_the_dates_it_was_added_and_deprecated() -> anyhow::Result<()> 
     let region = BundledRegistry
         .region("YD".parse()?)
         .ok_or_else(|| anyhow::anyhow!("YD is a registered region"))?;
-    assert_eq!((region.added(), region.deprecated()), (date(2005, 10, 16), Some(date(1990, 8, 14))));
+    assert_eq!((ymd(region.added()), region.deprecated().map(ymd)), ((2005, 10, 16), Some((1990, 8, 14))));
     let script = BundledRegistry
         .script("Latn".parse()?)
         .ok_or_else(|| anyhow::anyhow!("Latn is a registered script"))?;
-    assert_eq!((script.added(), script.deprecated()), (date(2005, 10, 16), None));
-    assert_eq!(BundledRegistry.file_date(), date(2026, 11, 30));
+    assert_eq!((ymd(script.added()), script.deprecated().map(ymd)), ((2005, 10, 16), None));
+    assert_eq!(ymd(BundledRegistry.file_date()), (2026, 11, 30));
     Ok(())
 }
 

@@ -1,6 +1,7 @@
 //! A registry loaded at runtime from the text IANA publishes.
 
 use crate::registry::{
+    Date,
     ExtlangRecord,
     FieldName,
     LanguageRecord,
@@ -17,7 +18,6 @@ use crate::registry::{
 };
 use alloc::vec::Vec;
 use endonym_grammar::record_jar::{RecordSpan, parse_record_jar};
-use jiff::civil::Date;
 
 /// An IANA Language Subtag Registry loaded at runtime from its text (RFC 5646 section 3.1), so a newer registry is read without a new release of this crate.
 ///

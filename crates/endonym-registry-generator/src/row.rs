@@ -2,11 +2,10 @@
 
 use crate::GenerateError;
 use endonym::{
-    registry::{SubtagRange, TextFields},
+    registry::{Date, SubtagRange, TextFields},
     tag::LanguageTag,
 };
 use endonym_grammar::tag::{SubtagUniqueness, TagKind, parse_language_tag};
-use jiff::civil::Date;
 use std::fmt::Display;
 
 /// `text` as a Rust string literal.
@@ -83,14 +82,17 @@ mod tests {
         GenerateError,
         row::{date, literal, optional_text, tag},
     };
-    use endonym::{subtag::Language, tag::LanguageTag};
-    use jiff::civil::Date;
+    use endonym::{
+        registry::{BundledRegistry, SubtagRegistry},
+        subtag::Language,
+        tag::LanguageTag,
+    };
 
     #[test]
     fn values_are_written_as_the_rust_a_row_holds() -> anyhow::Result<()> {
         assert_eq!(literal("\"Academic\" (\"governmental\")\n"), r#""\"Academic\" (\"governmental\")\n""#);
         assert_eq!(literal("Bokmål"), "\"Bokmål\"");
-        assert_eq!(date(Date::new(2005, 10, 16)?), "(2005, 10, 16)");
+        assert_eq!(date(BundledRegistry.file_date()), "(2026, 11, 30)");
         assert_eq!(optional_text(Some("he".parse::<Language>()?)), "Some(\"he\")");
         assert_eq!(optional_text(None::<Language>), "None");
         Ok(())

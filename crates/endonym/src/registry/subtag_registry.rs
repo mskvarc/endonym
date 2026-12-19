@@ -1,11 +1,10 @@
 //! The one capability every registry-backed check reads the registry through.
 
 use crate::{
-    registry::{ExtlangRecord, LanguageRecord, RegionRecord, ScriptRecord, VariantRecord, WholeTagRecord, subtag_value::find, whole_tag_record},
+    registry::{Date, ExtlangRecord, LanguageRecord, RegionRecord, ScriptRecord, VariantRecord, WholeTagRecord, subtag_value::find, whole_tag_record},
     subtag::{Extlang, Language, Region, Script, Variant},
     tag::TagKey,
 };
-use jiff::civil::Date;
 
 /// The records of an IANA Language Subtag Registry (RFC 5646 section 3.1), listed by type and looked up by subtag or tag.
 #[doc = ""]

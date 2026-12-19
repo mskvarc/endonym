@@ -5,8 +5,7 @@ use crate::{
     GeneratedFile,
     row::{date, literal, optional, optional_text, registration, subtags, tag},
 };
-use endonym::registry::{ExtlangRecord, LanguageRecord, RegionRecord, Scope, ScriptRecord, VariantRecord, WholeTagRecord};
-use jiff::civil::Date;
+use endonym::registry::{Date, ExtlangRecord, LanguageRecord, RegionRecord, Scope, ScriptRecord, VariantRecord, WholeTagRecord};
 use std::{collections::BTreeSet, fmt::Write};
 
 /// The opening of a table file, which says what the file holds and where it comes from.
@@ -58,9 +57,9 @@ fn scope_imports(scopes: impl Iterator<Item = Scope>) -> String {
 /// The file `file_date.rs`, which holds the registry's `File-Date` as the constant `FILE_DATE`.
 pub(crate) fn file_date(file_date: Date) -> Result<GeneratedFile, GenerateError> {
     let mut text = header("The date", file_date);
-    writeln!(text, "use jiff::civil::Date;\n")?;
+    writeln!(text, "use crate::registry::Date;\n")?;
     writeln!(text, "/// `File-Date` of the bundled registry.")?;
-    writeln!(text, "pub(crate) const FILE_DATE: Date = Date::constant{};", date(file_date))?;
+    writeln!(text, "pub(crate) const FILE_DATE: Date = Date::from_checked{};", date(file_date))?;
     Ok(GeneratedFile::new("file_date.rs", text))
 }
 
@@ -220,13 +219,15 @@ pub(crate) fn whole_tags(file_date: Date, records: &[WholeTagRecord]) -> Result<
 #[cfg(test)]
 mod tests {
     use crate::table::{file_date, scope_imports};
-    use endonym::registry::Scope;
-    use jiff::civil::Date;
+    use endonym::registry::{BundledRegistry, Scope, SubtagRegistry};
 
     #[test]
     fn the_file_date_is_a_constant_date() -> anyhow::Result<()> {
-        let file = file_date(Date::new(2026, 11, 30)?)?;
-        assert!(file.contents().ends_with("pub(crate) const FILE_DATE: Date = Date::constant(2026, 11, 30);\n"));
+        let file = file_date(BundledRegistry.file_date())?;
+        assert!(
+            file.contents()
+                .ends_with("pub(crate) const FILE_DATE: Date = Date::from_checked(2026, 11, 30);\n")
+        );
         Ok(())
     }
 

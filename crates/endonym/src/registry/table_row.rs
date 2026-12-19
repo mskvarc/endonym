@@ -2,12 +2,14 @@
 //!
 //! A row holds a record's values as checked text and numbers, so a table of thousands of records stays short; each record type decodes its row in a `const fn`, so the bundled tables are `static` and nothing is decoded at runtime.
 
-use crate::tag::{LanguageTag, SubtagUniqueness, TagKind, TagText};
+use crate::{
+    registry::Date,
+    tag::{LanguageTag, SubtagUniqueness, TagKind, TagText},
+};
 use endonym_grammar::tag::Layout;
-use jiff::civil::Date;
 
 /// A date as its year, month and day.
-pub(crate) type DateRow = (i16, i8, i8);
+pub(crate) type DateRow = (u16, u8, u8);
 
 /// A tag as its text, its kind and the end offset of each of its components, as a parse computes them. Every tag of the registry is valid, so no variant or singleton of it repeats.
 pub(crate) type TagRow = (&'static str, TagKind, [u16; 6]);
@@ -18,9 +20,9 @@ pub(crate) type SubtagsRow = (&'static str, Option<&'static str>);
 /// The fields every record has, which are `Added`, `Deprecated`, and the `Description` and `Comments` fields, each body followed by a line feed.
 pub(crate) type RegistrationRow = (DateRow, Option<DateRow>, &'static str, &'static str);
 
-/// The date `row`, which the generator read from the registry; a row that names no day of the calendar fails the build.
+/// The date `row`, which the generator wrote from a date the loader checked.
 pub(crate) const fn date(row: DateRow) -> Date {
-    Date::constant(row.0, row.1, row.2)
+    Date::from_checked(row.0, row.1, row.2)
 }
 
 /// The date `row`, if there is one.
@@ -87,11 +89,11 @@ mod tests {
         subtag::{Language, Region},
         tag::{Grandfathered, LanguageTag, TagKind},
     };
-    use jiff::civil::Date;
+    use alloc::string::ToString;
 
     #[test]
     fn a_row_decodes_into_the_values_it_spells() -> anyhow::Result<()> {
-        assert_eq!(date((2026, 11, 30)), Date::new(2026, 11, 30)?);
+        assert_eq!(date((2026, 11, 30)).to_string(), "2026-11-30");
         assert_eq!(optional_date(None), None);
         let decoded = tag(("sl-rozaj-biske", TagKind::Normal, [2, 2, 2, 2, 14, 14]));
         assert_eq!(decoded, "sl-rozaj-biske".parse::<LanguageTag>()?);

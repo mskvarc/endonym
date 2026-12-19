@@ -2,8 +2,7 @@
 
 #[cfg(feature = "bundled-registry")]
 use crate::registry::table_row::{RegistrationRow, date, optional_date};
-use crate::registry::{FieldName, LoadError, record_reader::RecordReader, record_text::RecordText};
-use jiff::civil::Date;
+use crate::registry::{Date, FieldName, LoadError, record_reader::RecordReader, record_text::RecordText};
 
 /// The fields every record has (RFC 5646 section 3.1.2), which say when it was added and deprecated and hold its descriptions and comments.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -64,7 +63,7 @@ macro_rules! registration_accessors {
     () => {
         /// When the record was added to the registry (RFC 5646 section 3.1.2 `Added`). A grandfathered or redundant record carries the date its tag was registered under RFC 1766 or RFC 3066.
         #[must_use]
-        pub const fn added(&self) -> ::jiff::civil::Date {
+        pub const fn added(&self) -> $crate::registry::Date {
             self.registration.added()
         }
 
@@ -72,7 +71,7 @@ macro_rules! registration_accessors {
         ///
         /// A deprecated subtag is still valid, but should not be used to form new tags; [`preferred_value`](Self::preferred_value), when there is one, replaces it. The date of a record deprecated before the registry existed can be earlier than [`added`](Self::added).
         #[must_use]
-        pub const fn deprecated(&self) -> Option<::jiff::civil::Date> {
+        pub const fn deprecated(&self) -> Option<$crate::registry::Date> {
             self.registration.deprecated()
         }
 

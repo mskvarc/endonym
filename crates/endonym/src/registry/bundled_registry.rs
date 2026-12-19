@@ -1,6 +1,7 @@
 //! The registry compiled into the crate.
 
 use crate::registry::{
+    Date,
     ExtlangRecord,
     LanguageRecord,
     RegionRecord,
@@ -18,7 +19,6 @@ use crate::registry::{
         whole_tags::WHOLE_TAGS,
     },
 };
-use jiff::civil::Date;
 
 /// The IANA Language Subtag Registry (RFC 5646 section 3.1) this release of the crate was built with, as static tables, so nothing is read or decoded at runtime.
 ///
@@ -29,10 +29,9 @@ use jiff::civil::Date;
 ///     registry::{BundledRegistry, SubtagRegistry, validate},
 ///     tag::LanguageTag,
 /// };
-/// use jiff::civil::date;
 ///
 /// let registry = BundledRegistry;
-/// assert_eq!(registry.file_date(), date(2026, 11, 30));
+/// assert_eq!(registry.file_date().to_string(), "2026-11-30");
 /// assert!(validate(&registry, &LanguageTag::parse("zh-yue-HK")?).is_ok());
 /// # Ok::<(), anyhow::Error>(())
 /// ```
