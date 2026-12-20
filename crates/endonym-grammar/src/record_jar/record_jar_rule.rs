@@ -15,14 +15,20 @@ use crate::{
 };
 use winnow::{
     Parser,
-    combinator::{alt, opt, repeat},
+    combinator::alt,
     error::EmptyError,
-    stream::Location,
+    stream::{Location, Stream},
     token::{literal, take_while},
 };
 
 /// The line between two records, without its line end.
 pub(crate) const RECORD_SEPARATOR: &str = "%%";
+
+/// `LF`, the line end the registry file IANA publishes is written with.
+const LF: &str = "\n";
+
+/// `CRLF`, the line end the ABNF of RFC 5646 section 3.1.1 writes.
+const CRLF: &str = "\r\n";
 
 /// `SP`, which separates the words of a field body, surrounds `:` and indents a folded line.
 pub(crate) const SPACE: char = ' ';
@@ -103,7 +109,7 @@ pub(crate) fn field<'i>(input: &mut Input<'i>) -> Result<FieldSpan<'i>, ParseErr
         .parse_next(input)
         .map_err(|_: EmptyError| ParseError::new(input.current_token_start(), ParseErrorKind::MissingFieldSeparator))?;
     let body_offset = input.current_token_start();
-    let body = field_body.parse_next(input).map_err(|_: EmptyError| line_end_defect(input))?;
+    let body = field_body(input);
     line_end.parse_next(input).map_err(|_: EmptyError| line_end_defect(input))?;
     Ok(FieldSpan::new(name, offset, FieldBody::new(body, body_offset)))
 }
@@ -122,21 +128,57 @@ fn field_separator(input: &mut Input<'_>) -> Result<(), EmptyError> {
 
 /// `field-body = *([[*SP CRLF] 1*SP] 1*CHARS)`, the longest body at the input with its folds.
 ///
-/// A body is words of `CHARS`, each after the spaces or the fold that separates it from the word before; spaces with no word after them belong to no body.
-fn field_body<'i>(input: &mut Input<'i>) -> Result<&'i str, EmptyError> {
-    repeat::<_, _, (), _, _>(0.., (opt(gap), take_while(1.., is_body_character)))
-        .take()
-        .parse_next(input)
+/// A body is words of `CHARS`, each after the spaces or the fold that separates it from the word before; spaces with no word after them belong to no body. No body is refused, so the line end after it tells where a defect lies.
+///
+/// The body is read byte by byte. Every byte up to `SP` is a character of its own and every byte of a longer character lies above it, so the body ends on a character boundary.
+fn field_body<'i>(input: &mut Input<'i>) -> &'i str {
+    let bytes = input.as_bytes();
+    let mut rest = bytes;
+    loop {
+        let word = after_gap(rest);
+        let after = after_run(word, is_body_character);
+        if after.len() == word.len() {
+            let length = bytes.len() - rest.len();
+            return input.next_slice(length);
+        }
+        rest = after;
+    }
 }
 
-/// `[*SP CRLF] 1*SP`, the spaces between two words of a body on one line, or a fold, which is the line end with the spaces around it.
-fn gap(input: &mut Input<'_>) -> Result<(), EmptyError> {
-    (opt((take_while(0.., SPACE), line_end)), take_while(1.., SPACE)).void().parse_next(input)
+/// `bytes` without the `[*SP CRLF] 1*SP` that starts them, which is the spaces between two words of a body on one line, or a fold, which is the line end with the spaces around it. Where none starts them, `bytes` as given.
+fn after_gap(bytes: &[u8]) -> &[u8] {
+    let after_first_spaces = after_spaces(bytes);
+    let Some(next_line) = after_line_end(after_first_spaces) else {
+        return after_first_spaces;
+    };
+    let indented = after_spaces(next_line);
+    // A fold needs a space to indent the next line, and a line end without one ends the body.
+    if indented.len() < next_line.len() { indented } else { bytes }
+}
+
+/// `bytes` without the `LF` or `CRLF` that starts them. `None` where neither does.
+fn after_line_end(bytes: &[u8]) -> Option<&[u8]> {
+    [LF, CRLF].into_iter().find_map(|line_end| bytes.strip_prefix(line_end.as_bytes()))
+}
+
+/// `bytes` without the spaces that start them.
+fn after_spaces(bytes: &[u8]) -> &[u8] {
+    after_run(bytes, |character| character == SPACE)
+}
+
+/// `bytes` without the run of bytes of `class` that starts them. A byte outside ASCII reaches `class` as a character above `SP`, as the character it belongs to is.
+fn after_run(mut bytes: &[u8], class: impl Fn(char) -> bool) -> &[u8] {
+    while let [byte, rest @ ..] = bytes
+        && class(char::from(*byte))
+    {
+        bytes = rest;
+    }
+    bytes
 }
 
 /// `CRLF`, as the ABNF writes a line end, or `LF` alone, as the registry file is written.
 fn line_end<'i>(input: &mut Input<'i>) -> Result<&'i str, EmptyError> {
-    alt(("\n", "\r\n")).parse_next(input)
+    alt((LF, CRLF)).parse_next(input)
 }
 
 /// `"%%" CRLF`, the line between two records.
