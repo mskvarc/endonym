@@ -9,13 +9,15 @@ use endonym_grammar::record_jar::{FieldBody, FieldSpan, RecordSpan};
 
 /// One record of a registry text, its fields found by name.
 ///
-/// A field RFC 5646 section 3.1.2 does not define is ignored, as that section asks of a reader; a field it allows once is refused when it repeats.
+/// A field RFC 5646 section 3.1.2 does not define is ignored, as that section asks of a reader; a field it allows once is refused when it repeats. The record is read once, when the reader is made, and every lookup after that searches the fields kept then.
 #[derive(Debug, Clone)]
 pub(crate) struct RecordReader<'a> {
-    /// The record as the grammar read it, from its first field through the end of its last, which every field that may repeat is found in.
-    record: RecordSpan<'a>,
+    /// Byte offset of the record in the registry.
+    offset: usize,
     /// Each field that may occur once, at its [`FieldName::index`].
     single: [Option<FieldSpan<'a>>; FieldName::COUNT],
+    /// Every field RFC 5646 section 3.1.2 defines, with its name, in registry order, which every field that may repeat is found in.
+    defined: Vec<(FieldName, FieldSpan<'a>)>,
 }
 
 impl<'a> RecordReader<'a> {
@@ -26,10 +28,12 @@ impl<'a> RecordReader<'a> {
     /// [`LoadError::RepeatedField`] at the second of two fields of a name that may occur once.
     pub(crate) fn new(record: RecordSpan<'a>) -> Result<RecordReader<'a>, LoadError> {
         let mut single = [None; FieldName::COUNT];
+        let mut defined = Vec::new();
         for field in record.fields() {
             let Some(name) = FieldName::named(field.name()) else {
                 continue;
             };
+            defined.push((name, field));
             if !name.repeats()
                 && let Some(slot) = single.get_mut(name.index())
                 && slot.replace(field).is_some()
@@ -40,12 +44,16 @@ impl<'a> RecordReader<'a> {
                 });
             }
         }
-        Ok(RecordReader { record, single })
+        Ok(RecordReader {
+            offset: record.offset(),
+            single,
+            defined,
+        })
     }
 
     /// Byte offset of the record in the registry.
     pub(crate) const fn offset(&self) -> usize {
-        self.record.offset()
+        self.offset
     }
 
     /// The field `name`, one that may occur once; `None` when the record has none.
@@ -54,12 +62,12 @@ impl<'a> RecordReader<'a> {
     }
 
     /// Every field `name`, in registry order.
-    pub(crate) fn fields(&self, name: FieldName) -> impl Iterator<Item = FieldSpan<'a>> + use<'a> {
-        self.record.fields().filter(move |field| field.name() == name.as_str())
+    pub(crate) fn fields(&self, name: FieldName) -> impl Iterator<Item = FieldSpan<'a>> {
+        self.defined.iter().filter(move |&&(defined, _)| defined == name).map(|&(_, field)| field)
     }
 
     /// The body of every field `name`, in registry order.
-    pub(crate) fn bodies(&self, name: FieldName) -> impl Iterator<Item = FieldBody<'a>> + use<'a> {
+    pub(crate) fn bodies(&self, name: FieldName) -> impl Iterator<Item = FieldBody<'a>> {
         self.fields(name).map(|field| field.body())
     }
 
