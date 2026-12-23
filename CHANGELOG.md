@@ -1,5 +1,41 @@
 # Changelog
 
+## [0.2.0](https://github.com/mskvarc/endonym/compare/v0.1.0...v0.2.0) - 2026-12-23
+
+### Highlights
+
+With default features, `endonym` now pulls in 3 crates instead of 32, and none of them is a proc macro. `OwnedRegistry::from_text` loads a registry about three times as fast.
+
+### Upgrade notes
+
+- `TagParts::new(language)` replaces `TagParts::builder().language(language)`, and there is no `build()` at the end. If you call a setter twice, the last value is kept.
+- Registry dates are `registry::Date`, which has `year()`, `month()` and `day()`. They used to be `jiff` dates.
+- `Scope`, `FieldName` and `Grandfathered` no longer convert into `&'static str` through `From`. Call `as_str()`.
+
+### Changes
+
+#### ⚠️ Breaking changes
+
+- replace jiff with a registry Date
+- replace strum with hand-written as_str
+- replace bon with a hand-written builder
+
+#### ⚡ Performance
+
+- read record-jar field bodies byte by byte
+- read each registry record once
+
+#### 🔧 Refactor
+
+- write error impls without thiserror
+- replace ref-cast with a TagKey cast
+- replace tinystr with SubtagText
+- write derive_more impls by hand
+
+#### 🧹 Chores
+
+- update dependencies
+
 ## [0.1.0](https://github.com/mskvarc/endonym/releases/tag/v0.1.0) - 2026-12-18
 
 ### Changes
