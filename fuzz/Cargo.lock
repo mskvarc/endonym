@@ -28,7 +28,7 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
 name = "endonym"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "endonym-grammar",
  "endonym-macros",
@@ -48,14 +48,14 @@ dependencies = [
 
 [[package]]
 name = "endonym-grammar"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "winnow",
 ]
 
 [[package]]
 name = "endonym-macros"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "endonym-grammar",
  "proc-macro2",

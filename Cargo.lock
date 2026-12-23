@@ -219,7 +219,7 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 
 [[package]]
 name = "endonym"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "compact_str",
@@ -239,7 +239,7 @@ dependencies = [
 
 [[package]]
 name = "endonym-grammar"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "proptest",
@@ -248,7 +248,7 @@ dependencies = [
 
 [[package]]
 name = "endonym-macros"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "endonym-grammar",
@@ -260,7 +260,7 @@ dependencies = [
 
 [[package]]
 name = "endonym-registry-generator"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "endonym",

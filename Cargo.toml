@@ -3,7 +3,7 @@ members = ["crates/*"]
 resolver = "3"
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 authors = ["Matej Škvarč <matej@skvarc.com>"]
 edition = "2024"
 rust-version = "1.89.0"
@@ -11,9 +11,9 @@ license = "MIT OR Apache-2.0"
 repository = "https://github.com/mskvarc/endonym"
 
 [workspace.dependencies]
-endonym = { path = "crates/endonym", version = "=0.1.0" }
-endonym-grammar = { path = "crates/endonym-grammar", version = "=0.1.0" }
-endonym-macros = { path = "crates/endonym-macros", version = "=0.1.0" }
+endonym = { path = "crates/endonym", version = "=0.2.0" }
+endonym-grammar = { path = "crates/endonym-grammar", version = "=0.2.0" }
+endonym-macros = { path = "crates/endonym-macros", version = "=0.2.0" }
 
 [workspace.lints.rust]
 missing_docs = "deny"

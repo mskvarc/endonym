@@ -78,7 +78,7 @@ The registry `endonym` bundles is generated from `data/language-subtag-registry.
 - Before writing new functionality, look for a well-maintained crate that already does it.
 - Every downstream build pays for a dependency. Prefer small dependency trees, and put a heavy dependency behind a Cargo feature. When a dependency's default features pull in something the crate doesn't use, or `std`, set `default-features = false` and list only the features it needs.
 - Declare full versions (`1.2.3`, never `1` or `1.2`) and no range operators. Keep every dependency table in alphabetical order.
-- The three published crates depend on each other's exact version (`=0.1.0` in `[workspace.dependencies]`), because `endonym` calls hidden constructors of the grammar and the macros expand to hidden constructors of `endonym`. They are released together, so a version bump changes `[workspace.package]` and the three pins in one commit.
+- The three published crates depend on each other's exact version (`=0.2.0` in `[workspace.dependencies]`), because `endonym` calls hidden constructors of the grammar and the macros expand to hidden constructors of `endonym`. They are released together, so a version bump changes `[workspace.package]` and the three pins in one commit.
 - Name a feature in kebab-case after what it enables, and enable optional dependencies with `dep:`.
 - `Cargo.lock` is committed, and CI builds with `--locked`.
 
