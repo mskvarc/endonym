@@ -108,7 +108,7 @@ mod tests {
         range::{BasicRange, ExtendedRange, ParseError, ParseErrorKind},
         tag::{LanguageTag, Rejected},
     };
-    use alloc::{format, string::String};
+    use alloc::{borrow::Cow, format, string::String, sync::Arc};
 
     #[test]
     fn display_and_debug_show_the_range_as_written() -> Result<(), ParseError> {
@@ -127,6 +127,28 @@ mod tests {
             ExtendedRange::try_from(String::from("*-Hant")).map_err(|rejected| rejected.error())?.as_str(),
             "*-Hant"
         );
+        Ok(())
+    }
+
+    #[test]
+    fn a_range_moved_into_another_storage_keeps_its_text() -> Result<(), ParseError> {
+        for text in ["*", "*-Hant", "DE-*-ch"] {
+            let string: ExtendedRange<String> = ExtendedRange::<&str>::try_from(text)?.into_storage();
+            assert_eq!(string.as_str(), text);
+            let shared: ExtendedRange<Arc<str>> = string.into_storage();
+            assert_eq!(shared.as_str(), text);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn a_range_in_a_borrowing_cow_outlives_its_text_once_moved_through_a_string() -> Result<(), ParseError> {
+        let detached: ExtendedRange<Cow<'static, str>> = {
+            let text = String::from("DE-*-ch");
+            let range = ExtendedRange::parse(Cow::from(text.as_str())).map_err(|rejected| rejected.error())?;
+            range.into_storage::<String>().into_storage()
+        };
+        assert_eq!(detached.as_str(), "DE-*-ch");
         Ok(())
     }
 

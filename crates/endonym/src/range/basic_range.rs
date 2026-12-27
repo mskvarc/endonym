@@ -93,7 +93,7 @@ mod tests {
         range::{BasicRange, ParseError, ParseErrorKind},
         tag::{LanguageTag, Rejected},
     };
-    use alloc::{format, string::String};
+    use alloc::{borrow::Cow, format, string::String, sync::Arc};
 
     #[test]
     fn display_and_debug_show_the_range_as_written() -> Result<(), ParseError> {
@@ -112,6 +112,28 @@ mod tests {
             BasicRange::try_from(String::from("zh-Hant")).map_err(|rejected| rejected.error())?.as_str(),
             "zh-Hant"
         );
+        Ok(())
+    }
+
+    #[test]
+    fn a_range_moved_into_another_storage_keeps_its_text() -> Result<(), ParseError> {
+        for text in ["*", "de-a", "ZH-hant"] {
+            let string: BasicRange<String> = BasicRange::<&str>::try_from(text)?.into_storage();
+            assert_eq!(string.as_str(), text);
+            let shared: BasicRange<Arc<str>> = string.into_storage();
+            assert_eq!(shared.as_str(), text);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn a_range_in_a_borrowing_cow_outlives_its_text_once_moved_through_a_string() -> Result<(), ParseError> {
+        let detached: BasicRange<Cow<'static, str>> = {
+            let text = String::from("ZH-hant");
+            let range = BasicRange::parse(Cow::from(text.as_str())).map_err(|rejected| rejected.error())?;
+            range.into_storage::<String>().into_storage()
+        };
+        assert_eq!(detached.as_str(), "ZH-hant");
         Ok(())
     }
 

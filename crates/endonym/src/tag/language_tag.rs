@@ -85,6 +85,31 @@ impl<S> LanguageTag<S> {
         self.text
     }
 
+    /// The tag with its text converted into the storage `T`, keeping the layout, so the text is not parsed again.
+    ///
+    /// `T::from` must keep the text, as the conversions between the standard string types do. A tag whose text it changed gives unspecified answers, though never a panic.
+    ///
+    /// A tag in a [`Cow`](alloc::borrow::Cow) that may borrow becomes one that borrows nothing through `String`.
+    ///
+    /// ```
+    /// use endonym::tag::LanguageTag;
+    /// use std::borrow::Cow;
+    ///
+    /// fn into_owned(tag: LanguageTag<Cow<'_, str>>) -> LanguageTag<Cow<'static, str>> {
+    ///     tag.into_storage::<String>().into_storage()
+    /// }
+    /// let tag = into_owned(LanguageTag::parse(Cow::from("de-CH"))?);
+    /// assert!(tag.region().is_some_and(|region| region == "CH"));
+    /// # Ok::<(), anyhow::Error>(())
+    /// ```
+    #[must_use]
+    pub fn into_storage<T: From<S> + AsRef<str>>(self) -> LanguageTag<T> {
+        LanguageTag {
+            text: T::from(self.text),
+            layout: self.layout,
+        }
+    }
+
     /// Which alternative of the `Language-Tag` production of RFC 5646 section 2.1 the tag matches.
     #[must_use]
     pub const fn kind(&self) -> TagKind {
@@ -356,7 +381,7 @@ impl<'a> TryFrom<&'a str> for LanguageTag<&'a str> {
 #[cfg(test)]
 mod tests {
     use crate::tag::{LanguageTag, ParseError, ParseErrorKind, Rejected, TagKind};
-    use alloc::{format, string::String, vec::Vec};
+    use alloc::{borrow::Cow, format, string::String, sync::Arc, vec::Vec};
 
     #[test]
     fn display_and_debug_show_the_tag_as_written() -> Result<(), ParseError> {
@@ -378,6 +403,31 @@ mod tests {
             LanguageTag::try_from(String::from("zh-Hant-TW")).map_err(|rejected| rejected.error())?.as_str(),
             "zh-Hant-TW"
         );
+        Ok(())
+    }
+
+    #[test]
+    fn a_tag_moved_into_another_storage_keeps_its_text_and_layout() -> Result<(), ParseError> {
+        for text in ["zh-cmn-Hant-TW-pinyin-u-ca-chinese-x-a", "de-DE-1901-1901", "x-whatever", "i-klingon"] {
+            let tag = LanguageTag::<&str>::try_from(text)?;
+            let string: LanguageTag<String> = tag.into_storage();
+            assert_eq!((string.as_str(), string.layout()), (text, tag.layout()));
+            let shared: LanguageTag<Arc<str>> = string.into_storage();
+            assert_eq!((shared.as_str(), shared.layout()), (text, tag.layout()));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn a_tag_in_a_borrowing_cow_outlives_its_text_once_moved_through_a_string() -> Result<(), ParseError> {
+        let detached: LanguageTag<Cow<'static, str>> = {
+            let text = String::from("SR-latn-rs");
+            let tag = LanguageTag::parse(Cow::from(text.as_str())).map_err(|rejected| rejected.error())?;
+            tag.into_storage::<String>().into_storage()
+        };
+        assert_eq!(detached.as_str(), "SR-latn-rs");
+        assert!(detached.script().is_some_and(|script| script == "Latn"));
+        assert!(detached.region().is_some_and(|region| region == "RS"));
         Ok(())
     }
 

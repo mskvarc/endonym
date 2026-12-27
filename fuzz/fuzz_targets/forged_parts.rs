@@ -64,6 +64,7 @@ fn read_tag(tag: &LanguageTag<&str>) {
         format!("{tag:?}"),
         tag.as_borrowed(),
         tag.to_owned_tag(),
+        tag.into_storage::<String>(),
     ));
     let canonical = tag.canonical_case().to_string();
     black_box((canonical, tag.to_canonical_case().to_canonical_case()));
@@ -123,6 +124,7 @@ fn match_ranges(text: &str, tag: &LanguageTag<&str>, other: Option<&LanguageTag<
         black_box((BasicRange::from(*target).matches(tag), ExtendedRange::from(*target).matches(tag)));
     }
     black_box((basic.is_wildcard(), basic == extended.as_str(), basic.to_string()));
+    black_box((basic.into_storage::<String>(), extended.into_storage::<String>()));
     for trim in [LookupTrim::KeepAll, LookupTrim::DropExtensionsAndPrivateUse] {
         black_box(basic.lookup_candidates(trim).count());
         black_box(lookup([&basic], &tags, trim));

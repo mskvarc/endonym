@@ -14,6 +14,28 @@ macro_rules! range_text {
             pub fn into_inner(self) -> S {
                 self.text
             }
+
+            /// The range with its text converted into the storage `T`, without parsing it again.
+            ///
+            /// `T::from` must keep the text, as the conversions between the standard string types do. A range whose text it changed gives unspecified answers, though never a panic.
+            ///
+            /// A range in a [`Cow`](alloc::borrow::Cow) that may borrow becomes one that borrows nothing through `String`.
+            ///
+            /// ```
+            #[doc = concat!("use endonym::range::", stringify!($range), ";")]
+            /// use std::borrow::Cow;
+            ///
+            #[doc = concat!("fn into_owned(range: ", stringify!($range), "<Cow<'_, str>>) -> ", stringify!($range), "<Cow<'static, str>> {")]
+            ///     range.into_storage::<String>().into_storage()
+            /// }
+            #[doc = concat!("let range = into_owned(", stringify!($range), "::parse(Cow::from(\"de-CH\"))?);")]
+            /// assert_eq!(range, "de-CH");
+            /// # Ok::<(), anyhow::Error>(())
+            /// ```
+            #[must_use]
+            pub fn into_storage<T: From<S> + AsRef<str>>(self) -> $range<T> {
+                $range { text: T::from(self.text) }
+            }
         }
 
         impl<S: AsRef<str>> $range<S> {
