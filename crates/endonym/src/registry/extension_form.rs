@@ -10,7 +10,7 @@ use core::iter;
 
 /// The subtags of `extension`, an extension of `normal`, in the canonical form the document defining it gives.
 ///
-/// A `-u-` extension has its attributes in ASCII order and its keywords in the ASCII order of their keys (RFC 6067 section 2.1.1); a `-t-` extension has its source language first and its fields in the order of their separators (RFC 6497 section 2.3). The subtags within a keyword or a field keep their order, which both documents make significant, and repeated attributes, keys and separators keep theirs. Any other extension, and a `-u-` or `-t-` extension that breaks its own grammar, keeps its subtags as written. Every subtag is lowercase already, as both documents make canonical.
+/// A `-u-` extension has its attributes in ASCII order and its keywords in the ASCII order of their keys (RFC 6067 section 2.1.1); a `-t-` extension has its source language first and its fields in the order of their separators (RFC 6497 section 2.3). The subtags within a keyword or a field keep their order, which both documents make significant, and repeated attributes, keys and separators keep theirs. Neither document removes a subtag, so the type or value `true` stays. Any other extension, and a `-u-` or `-t-` extension that breaks its own grammar, keeps its subtags as written. Every subtag is lowercase already, as both documents make canonical.
 pub(crate) fn canonical_subtags(normal: &NormalTag<'_>, extension: Extension<'_>) -> Vec<ExtensionSubtag> {
     let singleton = extension.singleton();
     if singleton == Singleton::UNICODE

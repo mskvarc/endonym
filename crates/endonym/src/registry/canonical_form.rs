@@ -79,7 +79,7 @@ impl From<ParseError> for CanonicalFormError {
 ///
 /// The steps of section 4.5 run in order. The extensions are put in the order of their singletons. A whole grandfathered or redundant tag is replaced by its `Preferred-Value`. Each subtag with a `Preferred-Value` is replaced by it, and a registered extended language subtag replaces the primary language too (section 3.1.7). The steps repeat until they change nothing, so a tag that becomes a redundant tag is replaced as well, as `sgn-DD` gives `sgn-DE` and then `gsg`. The canonical form is therefore canonical itself.
 ///
-/// A tag that only begins with a redundant tag keeps that start, since section 4.5 replaces only a whole tag; [`advise`](crate::registry::advise) names its replacement. A deprecated subtag without a `Preferred-Value` stays, the variants keep their order, a variant that its replacement repeats is written once, and extensions and private use keep their subtags.
+/// A tag that only begins with a redundant tag keeps that start, since section 4.5 replaces only a whole tag; [`advise`](crate::registry::advise) names its replacement. A deprecated subtag without a `Preferred-Value` stays, the variants keep their order, a variant that its replacement repeats is written once, and extensions and private use keep their subtags. A `-u-` keyword keeps the type `true` too, so `en-u-kn-true` and `en-u-kn` stay apart, since RFC 6067 section 2.1.1 defines only case and order. The canonical Unicode locale identifier of Unicode Technical Standard #35, which leaves `true` out, is another form.
 ///
 /// ```
 /// use endonym::{

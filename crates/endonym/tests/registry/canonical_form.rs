@@ -273,6 +273,16 @@ fn the_subtags_of_a_keyword_or_a_field_keep_their_order() -> anyhow::Result<()> 
     Ok(())
 }
 
+/// RFC 6067 section 2.1.1 and RFC 6497 section 2.3 define case and order alone, so the `true` that Unicode Technical Standard #35 removes from its own canonical form stays.
+#[test]
+fn a_type_or_field_value_of_true_stays() -> anyhow::Result<()> {
+    assert_eq!(canonical("en-u-kn-true")?, "en-u-kn-true");
+    assert_eq!(canonical("en-u-kn")?, "en-u-kn");
+    assert_eq!(canonical("en-u-KN-True-ca-gregory")?, "en-u-ca-gregory-kn-true");
+    assert_eq!(canonical("ja-t-it-m0-true")?, "ja-t-it-m0-true");
+    Ok(())
+}
+
 #[test]
 fn an_extension_that_breaks_its_own_grammar_keeps_its_subtags_as_written() -> anyhow::Result<()> {
     assert_eq!(canonical("en-u-co-c1-abc")?, "en-u-co-c1-abc");
