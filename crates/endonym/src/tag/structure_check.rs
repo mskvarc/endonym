@@ -122,7 +122,7 @@ impl<S: AsRef<str>> LanguageTag<S> {
                 offset,
             });
         }
-        if self.uniqueness().is_duplicated() {
+        if layout.uniqueness().is_duplicated() {
             let variants = located(text, layout.variants()).map(|(offset, variant)| (Variant::from_checked(variant), offset));
             if let Some((variant, offset)) = first_repeat(variants) {
                 return Err(StructureError::DuplicateVariant { variant, offset });

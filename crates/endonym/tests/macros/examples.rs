@@ -34,9 +34,8 @@ fn reading(tag: &LanguageTag<&str>) -> String {
         )
     });
     format!(
-        "{:?} {:?} {:?} {:?} {:?} {:?} {:?} {} {normal:?}",
+        "{:?} {:?} {:?} {:?} {:?} {:?} {} {normal:?}",
         tag.kind(),
-        tag.uniqueness(),
         tag.language(),
         tag.script(),
         tag.region(),

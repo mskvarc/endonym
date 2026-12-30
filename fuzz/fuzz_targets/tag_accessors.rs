@@ -4,9 +4,9 @@
 use endonym::{
     extension::{FieldSeparator, Key, TransformedExtension, UnicodeExtension},
     subtag::{ExtensionSubtag, Extlang, Language, PrivateUseSubtag, Region, Script, Singleton, Variant},
-    tag::{LanguageTag, NormalTag, ParseError, PrivateUse, StructureError, SubtagUniqueness, TagKey, TagKind},
+    tag::{LanguageTag, NormalTag, ParseError, PrivateUse, StructureError, TagKey, TagKind},
 };
-use endonym_grammar::tag::{Layout, parse_language_tag};
+use endonym_grammar::tag::{Layout, SubtagUniqueness, parse_language_tag};
 use libfuzzer_sys::fuzz_target;
 use std::{
     cmp::Ordering,
@@ -160,7 +160,7 @@ fn check_comparison(tag: &LanguageTag<&str>) {
     assert_eq!(tag.cmp(&upper_tag), Ordering::Equal);
     assert_eq!(state.hash_one(tag), state.hash_one(upper_tag));
     assert_eq!(state.hash_one(tag), state.hash_one(TagKey::new(&upper)));
-    assert_eq!((upper_tag.kind(), upper_tag.uniqueness()), (tag.kind(), tag.uniqueness()));
+    assert_eq!((upper_tag.kind(), upper_tag.check_structure()), (tag.kind(), tag.check_structure()));
     assert_eq!(tag.to_string(), tag.as_str());
 }
 
@@ -176,7 +176,12 @@ fn check_canonical_case(tag: &LanguageTag<&str>) {
 /// The structure check reports a repeat exactly when the parse found one, unless a reserved extended language subtag comes first.
 fn check_structure(tag: &LanguageTag<&str>) {
     let reserved_extlang = tag.as_normal().is_some_and(|normal| normal.extlangs().len() > 1);
-    let (structure, uniqueness) = (tag.check_structure(), tag.uniqueness());
+    let layout = parse_language_tag(tag.as_str());
+    assert!(layout.is_ok(), "{:?}: {layout:?}", tag.as_str());
+    let Ok(layout) = layout else {
+        return;
+    };
+    let (structure, uniqueness) = (tag.check_structure(), layout.uniqueness());
     let agrees = match (structure, uniqueness) {
         (Err(StructureError::ReservedExtlang { .. }), _) => reserved_extlang,
         (Ok(()), SubtagUniqueness::Unique)
@@ -323,9 +328,8 @@ fn reading(tag: &LanguageTag<&str>) -> String {
         )
     });
     format!(
-        "{:?} {:?} {:?} {:?} {:?} {:?} {:?} {:?} {} {normal:?}",
+        "{:?} {:?} {:?} {:?} {:?} {:?} {:?} {} {normal:?}",
         tag.kind(),
-        tag.uniqueness(),
         tag.as_grandfathered(),
         tag.language(),
         tag.script(),

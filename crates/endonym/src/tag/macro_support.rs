@@ -62,7 +62,7 @@ mod tests {
         format!(
             "{:?} {:?} {:?} {:?} {:?} {:?} {:?} {:?} {} {:?} {normal:?}",
             tag.kind(),
-            tag.uniqueness(),
+            tag.layout().uniqueness(),
             tag.as_grandfathered(),
             tag.language(),
             tag.script(),

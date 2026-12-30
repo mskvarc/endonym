@@ -14,12 +14,6 @@ pub enum SubtagUniqueness {
 }
 
 impl SubtagUniqueness {
-    /// Whether no variant and no singleton occurs twice.
-    #[must_use]
-    pub const fn is_unique(&self) -> bool {
-        matches!(self, SubtagUniqueness::Unique)
-    }
-
     /// Whether a variant or a singleton occurs twice.
     #[must_use]
     pub const fn is_duplicated(&self) -> bool {
@@ -43,9 +37,8 @@ mod tests {
     #[test]
     fn a_tag_is_duplicated_when_either_part_is() {
         let (unique, duplicated) = (SubtagUniqueness::Unique, SubtagUniqueness::Duplicated);
-        assert!(unique.is_unique() && !unique.is_duplicated());
-        assert!(duplicated.is_duplicated() && !duplicated.is_unique());
-        assert!(unique.and(unique).is_unique());
+        assert!(!unique.is_duplicated() && duplicated.is_duplicated());
+        assert_eq!(unique.and(unique), unique);
         assert!(unique.and(duplicated).is_duplicated() && duplicated.and(unique).is_duplicated());
     }
 }

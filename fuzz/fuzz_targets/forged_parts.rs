@@ -57,7 +57,7 @@ const fn forged_uniqueness(duplicated: bool) -> SubtagUniqueness {
 
 /// Every accessor and iterator of `tag`, its normal view, its extensions and its case forms.
 fn read_tag(tag: &LanguageTag<&str>) {
-    black_box((tag.kind(), tag.uniqueness(), tag.as_grandfathered(), tag.language(), tag.script(), tag.region()));
+    black_box((tag.kind(), tag.as_grandfathered(), tag.language(), tag.script(), tag.region()));
     black_box((
         tag.check_structure().err(),
         tag.to_string(),

@@ -21,7 +21,6 @@
 //! # Validity without the registry
 //!
 //! - [`StructureError`]: a repeated variant or singleton, or an extended language subtag in a reserved position.
-//! - [`SubtagUniqueness`]: whether a variant or a singleton repeats, known from the parse.
 //!
 //! # Errors
 //!
@@ -46,7 +45,10 @@ mod tag_key;
 mod tag_text;
 
 pub use canonical_case::CanonicalCase;
-pub use endonym_grammar::tag::{Expected, ExpectedSet, Grandfathered, GrandfatheredClass, MAX_LENGTH, ParseError, ParseErrorKind, SubtagUniqueness, TagKind};
+// Not part of the API. The expansion of `tag!` names it, to pass on whether the parse at compile time found a repeat.
+#[doc(hidden)]
+pub use endonym_grammar::tag::SubtagUniqueness;
+pub use endonym_grammar::tag::{Expected, ExpectedSet, Grandfathered, GrandfatheredClass, MAX_LENGTH, ParseError, ParseErrorKind, TagKind};
 pub use extensions::{Extension, Extensions};
 pub use language_tag::LanguageTag;
 pub use normal_tag::NormalTag;

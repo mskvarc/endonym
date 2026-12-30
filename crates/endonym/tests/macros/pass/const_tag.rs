@@ -1,6 +1,6 @@
 use endonym::{
     subtag::Region,
-    tag::{Grandfathered, LanguageTag, SubtagUniqueness},
+    tag::{Grandfathered, LanguageTag, StructureError},
 };
 
 /// A normal tag as a `const` item, read through its components at runtime.
@@ -16,5 +16,5 @@ fn main() {
     assert_eq!(BRITISH_ENGLISH.as_str(), "en-GB");
     assert_eq!(KLINGON.as_grandfathered(), Some(Grandfathered::IKlingon));
     assert_eq!(KLINGON.canonical_case().to_string(), "i-klingon");
-    assert_eq!(REPEATED_VARIANT.uniqueness(), SubtagUniqueness::Duplicated);
+    assert!(matches!(REPEATED_VARIANT.check_structure(), Err(StructureError::DuplicateVariant { offset: 8, .. })));
 }

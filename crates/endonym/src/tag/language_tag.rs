@@ -2,7 +2,7 @@
 
 use crate::{
     subtag::{Extlang, Language, Region, Script, Singleton, Subtags, Variant},
-    tag::{Extension, Extensions, Grandfathered, NormalTag, ParseError, PrivateUse, Rejected, SubtagUniqueness, TagKind, TagText},
+    tag::{Extension, Extensions, Grandfathered, NormalTag, ParseError, PrivateUse, Rejected, TagKind, TagText},
 };
 use alloc::string::String;
 use core::{fmt, ops::Range, str::FromStr};
@@ -134,12 +134,6 @@ impl<S> LanguageTag<S> {
             TagKind::Grandfathered(tag) => Some(tag),
             TagKind::Normal | TagKind::PrivateUse => None,
         }
-    }
-
-    /// Whether a variant or a singleton repeats (RFC 5646 sections 2.2.5 and 2.2.6), known from the parse without reading the text again.
-    #[must_use]
-    pub const fn uniqueness(&self) -> SubtagUniqueness {
-        self.layout.uniqueness()
     }
 }
 
