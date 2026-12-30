@@ -15,10 +15,15 @@ pub(crate) fn with_heads(text: &str, span: Range<usize>) -> impl Iterator<Item =
     located(text, span).filter_map(|(offset, subtag)| Some((text.get(..offset.checked_sub(1)?)?, subtag)))
 }
 
+/// Byte offset of the subtag whose head is `head`, which starts after the `-` that ends the head.
+pub(crate) const fn offset_after(head: &str) -> usize {
+    head.len() + 1
+}
+
 #[cfg(test)]
 mod tests {
     use crate::{
-        registry::prefix_match::{follows_a_prefix, with_heads},
+        registry::prefix_match::{follows_a_prefix, offset_after, with_heads},
         tag::LanguageTag,
     };
     use alloc::vec::Vec;
@@ -36,6 +41,13 @@ mod tests {
         );
         assert_eq!(with_heads("de", 2..2).count(), 0);
         assert_eq!(with_heads("de", 3..5).count(), 0);
+    }
+
+    #[test]
+    fn a_subtag_starts_right_after_its_head() {
+        let text = "sl-IT-rozaj-biske-1994";
+        let offsets: Vec<usize> = with_heads(text, 5..22).map(|(head, _)| offset_after(head)).collect();
+        assert_eq!(offsets, [6, 12, 18]);
     }
 
     /// In RFC 5646 section 3.1.8, "sl-IT-rozaj" matches the Prefix "sl", and "sl-rozaj-biske-1994" rather than "sl-1994-rozaj-biske" is the form to use.

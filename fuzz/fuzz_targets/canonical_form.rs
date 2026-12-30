@@ -1,9 +1,9 @@
-//! Puts every accepted tag into canonical and extlang form against the bundled registry, validates it, asks for advice on it, and builds a normal tag again from its parts. Nothing panics. Each form is in canonical case, passes the structure check and is its own form, and the extlang form has the canonical form of the tag. A form is refused only for a structural defect of the tag, a prefix that pushes an unregistered extended language into a reserved position, or the length limit. The canonical form of a valid tag is valid, advice is refused exactly for the structural defect of the tag, and parts read from a tag build its canonical case with the extensions in order.
+//! Puts every accepted tag into canonical and extlang form against the bundled registry, validates it, asks for advice on it, and builds a normal tag again from its parts. Nothing panics. Each form is in canonical case, passes the structure check and is its own form, and the extlang form has the canonical form of the tag. A form is refused only for a structural defect of the tag, a prefix that pushes an unregistered extended language into a reserved position, or the length limit. The canonical form of a valid tag is valid, advice is refused exactly for the structural defect of the tag and places each subtag where the tag holds it, and parts read from a tag build its canonical case with the extensions in order.
 #![no_main]
 
 use endonym::{
     build::{BuildError, ExtensionParts, TagParts},
-    registry::{BundledRegistry, CanonicalFormError, advise, canonical_form, extlang_form, validate},
+    registry::{Advice, BundledRegistry, CanonicalFormError, advise, canonical_form, extlang_form, validate},
     subtag::{ExtensionSubtag, Singleton},
     tag::{LanguageTag, NormalTag, ParseErrorKind, StructureError},
 };
@@ -78,9 +78,32 @@ fn check_validity(tag: &LanguageTag<&str>, canonical: Option<&LanguageTag>) {
     }
 }
 
-/// Advice on `tag` is refused exactly for its structural defect.
+/// Advice on `tag` is refused exactly for its structural defect, and advice on a subtag gives the offset where `tag` holds that subtag.
 fn check_advice(tag: &LanguageTag<&str>) {
-    assert_eq!(advise(&BundledRegistry, tag).err(), tag.check_structure().err(), "{tag}");
+    let advice = advise(&BundledRegistry, tag);
+    assert_eq!(advice.as_ref().err(), tag.check_structure().err().as_ref(), "{tag}");
+    for advice in advice.into_iter().flatten() {
+        assert!(is_placed(tag.as_str(), &advice), "{tag}: {advice:?}");
+    }
+}
+
+/// Whether `advice` names a subtag that `tag` holds at the offset it gives, or is on a tag and gives none; `false` for advice this target does not know.
+fn is_placed(tag: &str, advice: &Advice<'_>) -> bool {
+    match advice {
+        Advice::DeprecatedSubtag { subtag, offset, .. } | Advice::PrefixMismatch { subtag, offset, .. } => holds(tag, *offset, &subtag.to_string()),
+        Advice::ExtendedLanguage { extlang, offset, .. } => holds(tag, *offset, extlang.as_str()),
+        Advice::VariantOrder { variant, offset, .. } => holds(tag, *offset, variant.as_str()),
+        Advice::SuppressedScript { script, offset, .. } => holds(tag, *offset, script.as_str()),
+        Advice::DeprecatedTag { .. } | Advice::BeginsWithRedundantTag { .. } => true,
+        _unknown => false,
+    }
+}
+
+/// Whether the subtag of `tag` that starts at byte `offset` is `subtag`, regardless of case.
+fn holds(tag: &str, offset: usize, subtag: &str) -> bool {
+    tag.get(offset..)
+        .and_then(|rest| rest.split('-').next())
+        .is_some_and(|held| held.eq_ignore_ascii_case(subtag))
 }
 
 /// The extensions of `normal`, each its singleton and subtags.

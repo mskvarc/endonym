@@ -5,7 +5,7 @@ use crate::{
         LanguageRecord,
         Subtag,
         SubtagRegistry,
-        prefix_match::{follows_a_prefix, with_heads},
+        prefix_match::{follows_a_prefix, offset_after, with_heads},
     },
     subtag::{Extlang, Language, Script, Variant},
     tag::{LanguageTag, NormalTag, StructureError, TagKey},
@@ -16,6 +16,8 @@ use core::slice;
 /// A recommendation of RFC 5646 sections 3.1 and 4.1 that the registry shows a tag does not follow; the tag stays valid.
 ///
 /// Only the recommendations the records decide are checked. These cover deprecated tags and subtags, extended languages, the prefixes and order of variants, and suppressed scripts. Others, such as not using `mis` (section 4.1 rule 5), are not checked.
+///
+/// Advice on a subtag gives the byte offset where the subtag starts in the tag. Advice on a whole tag or on a redundant tag the tag starts with gives none, since either starts at byte 0.
 ///
 /// Not exhaustive, because a later release may give more advice.
 ///
@@ -31,6 +33,7 @@ use core::slice;
 ///     advice,
 ///     [Advice::DeprecatedSubtag {
 ///         subtag: Subtag::Region("BU".parse()?),
+///         offset: 3,
 ///         preferred_value: Some(Subtag::Region("MM".parse()?)),
 ///     }]
 /// );
@@ -55,6 +58,8 @@ pub enum Advice<'r> {
     DeprecatedSubtag {
         /// The deprecated subtag, tagged with its position in the tag, such as the region `BU`.
         subtag: Subtag,
+        /// Byte offset of the subtag in the tag.
+        offset: usize,
         /// The subtag its record's `Preferred-Value` names, such as the region `MM` for `BU`; for an extended language, the primary language in use, which is the language that replaces that one when it is itself deprecated, such as `apc` for the `ajp` of `ar-ajp`. `None` when the record names no replacement.
         preferred_value: Option<Subtag>,
     },
@@ -62,6 +67,8 @@ pub enum Advice<'r> {
     PrefixMismatch {
         /// The extended language or variant subtag that follows none of its prefixes, such as the variant `1996` of `en-1996`.
         subtag: Subtag,
+        /// Byte offset of the subtag in the tag.
+        offset: usize,
         /// The `Prefix` values of the subtag's record, in registry order; never empty, and exactly one for an extended language.
         prefixes: &'r [LanguageTag],
     },
@@ -69,6 +76,8 @@ pub enum Advice<'r> {
     ExtendedLanguage {
         /// The extended language subtag in lowercase, such as `hak` in `zh-hak-CN`.
         extlang: Extlang,
+        /// Byte offset of the extended language subtag in the tag.
+        offset: usize,
         /// The primary language subtag that replaces it and the language before it, such as `hak`; when the record's `Preferred-Value` is itself deprecated, the language that replaces that one.
         preferred_value: Language,
     },
@@ -76,6 +85,8 @@ pub enum Advice<'r> {
     VariantOrder {
         /// The variant written in front of `after`, such as `1994` in `sl-rozaj-1994-biske`.
         variant: Variant,
+        /// Byte offset of `variant` in the tag.
+        offset: usize,
         /// A later variant of the tag that RFC 5646 places before `variant`, such as `biske` in `sl-rozaj-1994-biske`.
         after: Variant,
     },
@@ -85,6 +96,8 @@ pub enum Advice<'r> {
         subtag: Subtag,
         /// The script subtag to leave out, held in titlecase, such as `Latn` in `en-Latn`.
         script: Script,
+        /// Byte offset of the script subtag in the tag.
+        offset: usize,
     },
 }
 
@@ -109,6 +122,7 @@ pub enum Advice<'r> {
 ///     [Advice::SuppressedScript {
 ///         subtag: Subtag::Language("en".parse()?),
 ///         script: "Latn".parse()?,
+///         offset: 3,
 ///     }]
 /// );
 /// assert!(advise(&registry, &LanguageTag::parse("sl-rozaj-biske-1994")?)?.is_empty());
@@ -168,7 +182,7 @@ fn advise_components<'r, S: AsRef<str>>(
     if let Some(record) = registry.language(language)
         && record.deprecated().is_some()
     {
-        advice.push(deprecated(Subtag::Language(language), record.preferred_value().map(Subtag::Language)));
+        advice.push(deprecated(Subtag::Language(language), 0, record.preferred_value().map(Subtag::Language)));
     }
     for (head, text) in with_heads(tag.as_str(), tag.layout().extlangs()) {
         // Subtags end where the redundant start ends or begin after it, so a subtag that begins before that end lies inside it.
@@ -180,20 +194,28 @@ fn advise_components<'r, S: AsRef<str>>(
         advise_extlang(registry, Extlang::from_checked(text), head, place, advice);
     }
     if let Some(script) = normal.script() {
-        advise_script(registry, script, suppressor(registry, normal, script), advice);
+        advise_script(registry, script, tag.layout().script().start + 1, suppressor(registry, normal, script), advice);
     }
     if let Some(region) = normal.region()
         && let Some(record) = registry.region(region)
         && record.deprecated().is_some()
     {
-        advice.push(deprecated(Subtag::Region(region), record.preferred_value().map(Subtag::Region)));
+        advice.push(deprecated(
+            Subtag::Region(region),
+            tag.layout().region().start + 1,
+            record.preferred_value().map(Subtag::Region),
+        ));
     }
     let variants: Vec<Variant> = normal.variants().collect();
     for (position, (head, text)) in with_heads(tag.as_str(), tag.layout().variants()).enumerate() {
         let variant = Variant::from_checked(text);
         advise_variant(registry, variant, head, advice);
         if let Some(after) = variants.get(position + 1..).and_then(|later| belongs_after(registry, variant, later)) {
-            advice.push(Advice::VariantOrder { variant, after });
+            advice.push(Advice::VariantOrder {
+                variant,
+                offset: offset_after(head),
+                after,
+            });
         }
     }
 }
@@ -235,16 +257,22 @@ fn advise_extlang<'r>(registry: &'r (impl SubtagRegistry + ?Sized), extlang: Ext
     let Some(record) = registry.extlang(extlang) else {
         return;
     };
+    let offset = offset_after(head);
     let preferred_value = current_language(registry, record.preferred_value());
     if record.deprecated().is_some() {
-        advice.push(deprecated(Subtag::Extlang(extlang), Some(Subtag::Language(preferred_value))));
+        advice.push(deprecated(Subtag::Extlang(extlang), offset, Some(Subtag::Language(preferred_value))));
     } else if place == Place::AfterRedundantStart {
-        advice.push(Advice::ExtendedLanguage { extlang, preferred_value });
+        advice.push(Advice::ExtendedLanguage {
+            extlang,
+            offset,
+            preferred_value,
+        });
     }
     let prefixes = slice::from_ref(record.prefix());
     if !follows_a_prefix(prefixes, head) {
         advice.push(Advice::PrefixMismatch {
             subtag: Subtag::Extlang(extlang),
+            offset,
             prefixes,
         });
     }
@@ -263,15 +291,15 @@ fn suppressor(registry: &(impl SubtagRegistry + ?Sized), normal: &NormalTag<'_>,
         .map(Subtag::Extlang)
 }
 
-/// The advice on the script subtag `script`, which the record of `suppressor`, a language or extended language subtag, may say to leave out.
-fn advise_script<'r>(registry: &'r (impl SubtagRegistry + ?Sized), script: Script, suppressor: Option<Subtag>, advice: &mut Vec<Advice<'r>>) {
+/// The advice on the script subtag `script`, at byte `offset` of its tag, which the record of `suppressor`, a language or extended language subtag, may say to leave out.
+fn advise_script<'r>(registry: &'r (impl SubtagRegistry + ?Sized), script: Script, offset: usize, suppressor: Option<Subtag>, advice: &mut Vec<Advice<'r>>) {
     if let Some(record) = registry.script(script)
         && record.deprecated().is_some()
     {
-        advice.push(deprecated(Subtag::Script(script), record.preferred_value().map(Subtag::Script)));
+        advice.push(deprecated(Subtag::Script(script), offset, record.preferred_value().map(Subtag::Script)));
     }
     if let Some(subtag) = suppressor {
-        advice.push(Advice::SuppressedScript { subtag, script });
+        advice.push(Advice::SuppressedScript { subtag, script, offset });
     }
 }
 
@@ -280,19 +308,25 @@ fn advise_variant<'r>(registry: &'r (impl SubtagRegistry + ?Sized), variant: Var
     let Some(record) = registry.variant(variant) else {
         return;
     };
+    let offset = offset_after(head);
     if record.deprecated().is_some() {
-        advice.push(deprecated(Subtag::Variant(variant), record.preferred_value().map(Subtag::Variant)));
+        advice.push(deprecated(Subtag::Variant(variant), offset, record.preferred_value().map(Subtag::Variant)));
     }
     let prefixes = record.prefixes();
     if !prefixes.is_empty() && !follows_a_prefix(prefixes, head) {
         advice.push(Advice::PrefixMismatch {
             subtag: Subtag::Variant(variant),
+            offset,
             prefixes,
         });
     }
 }
 
-/// The advice on a deprecated `subtag` and the subtag that replaces it.
-const fn deprecated<'r>(subtag: Subtag, preferred_value: Option<Subtag>) -> Advice<'r> {
-    Advice::DeprecatedSubtag { subtag, preferred_value }
+/// The advice on a deprecated `subtag`, at byte `offset` of its tag, and the subtag that replaces it.
+const fn deprecated<'r>(subtag: Subtag, offset: usize, preferred_value: Option<Subtag>) -> Advice<'r> {
+    Advice::DeprecatedSubtag {
+        subtag,
+        offset,
+        preferred_value,
+    }
 }
