@@ -68,14 +68,13 @@ impl TypedParts {
             .maybe_extlang(self.extlangs.first().copied())
             .maybe_script(self.script)
             .maybe_region(self.region)
-            .variants(self.variants.clone())
+            .variants(self.variants.iter().copied())
             .extensions(
                 self.extensions
                     .iter()
-                    .map(|(singleton, subtags)| ExtensionParts::new(*singleton, subtags.clone()))
-                    .collect::<Vec<_>>(),
+                    .map(|(singleton, subtags)| ExtensionParts::new(*singleton, subtags.iter().copied())),
             )
-            .private_use(self.private_use.clone())
+            .private_use(self.private_use.iter().copied())
     }
 
     /// These parts with the extensions in the order of their singletons.

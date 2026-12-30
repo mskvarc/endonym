@@ -30,6 +30,23 @@ use smol_str::SmolStrBuilder;
 /// assert_eq!(tag.as_str(), "sl-IT-nedis-a-bbb-u-co-phonebk-x-dialect");
 /// # Ok::<(), anyhow::Error>(())
 /// ```
+///
+/// A setter of several parts takes any iterator of them, so the parts of a tag pass from its accessors into a new one, here without its extension.
+///
+/// ```
+/// use endonym::{build::TagParts, tag::LanguageTag};
+///
+/// let tag = LanguageTag::parse("sl-IT-rozaj-biske-u-co-phonebk")?;
+/// let normal = tag
+///     .as_normal()
+///     .ok_or_else(|| anyhow::anyhow!("{tag} is a normal tag"))?;
+/// let shorter = TagParts::new(normal.language())
+///     .maybe_region(normal.region())
+///     .variants(normal.variants())
+///     .to_tag()?;
+/// assert_eq!(shorter.as_str(), "sl-IT-rozaj-biske");
+/// # Ok::<(), anyhow::Error>(())
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct TagParts {
     /// The primary language subtag (RFC 5646 section 2.2.1).
@@ -102,24 +119,24 @@ impl TagParts {
         self
     }
 
-    /// These parts with the variant subtags `variants` (RFC 5646 section 2.2.5), such as an array or a `Vec`, in the order to write them.
+    /// These parts with the variant subtags `variants` (RFC 5646 section 2.2.5), such as an array, a `Vec` or the [`variants`](crate::tag::LanguageTag::variants) of a tag, in the order to write them.
     #[must_use]
-    pub fn variants(mut self, variants: impl Into<Vec<Variant>>) -> TagParts {
-        self.variants = variants.into();
+    pub fn variants(mut self, variants: impl IntoIterator<Item = Variant>) -> TagParts {
+        self.variants = variants.into_iter().collect();
         self
     }
 
     /// These parts with the extensions `extensions` (RFC 5646 section 2.2.6), such as an array or a `Vec`, in any order.
     #[must_use]
-    pub fn extensions(mut self, extensions: impl Into<Vec<ExtensionParts>>) -> TagParts {
-        self.extensions = extensions.into();
+    pub fn extensions(mut self, extensions: impl IntoIterator<Item = ExtensionParts>) -> TagParts {
+        self.extensions = extensions.into_iter().collect();
         self
     }
 
-    /// These parts with the subtags `private_use` (RFC 5646 section 2.2.7), such as an array or a `Vec`, written after an `x` in the order given. An empty list leaves the section out.
+    /// These parts with the subtags `private_use` (RFC 5646 section 2.2.7), such as an array, a `Vec` or the [`subtags`](crate::tag::PrivateUse::subtags) of the section of a tag, written after an `x` in the order given. An empty iterator leaves the section out.
     #[must_use]
-    pub fn private_use(mut self, private_use: impl Into<Vec<PrivateUseSubtag>>) -> TagParts {
-        self.private_use = private_use.into();
+    pub fn private_use(mut self, private_use: impl IntoIterator<Item = PrivateUseSubtag>) -> TagParts {
+        self.private_use = private_use.into_iter().collect();
         self
     }
 

@@ -26,12 +26,12 @@ pub struct ExtensionParts {
 }
 
 impl ExtensionParts {
-    /// The extension of `singleton` and `subtags`, such as an array or a `Vec` of them.
+    /// The extension of `singleton` and `subtags`, such as an array, a `Vec` or the [`subtags`](crate::tag::Extension::subtags) of an extension of a tag.
     #[must_use]
-    pub fn new(singleton: Singleton, subtags: impl Into<Vec<ExtensionSubtag>>) -> ExtensionParts {
+    pub fn new(singleton: Singleton, subtags: impl IntoIterator<Item = ExtensionSubtag>) -> ExtensionParts {
         ExtensionParts {
             singleton,
-            subtags: subtags.into(),
+            subtags: subtags.into_iter().collect(),
         }
     }
 

@@ -160,10 +160,9 @@ fn replace_subtags<S: AsRef<str>>(registry: &(impl SubtagRegistry + ?Sized), tag
         .extensions(
             normal
                 .extensions()
-                .map(|extension| ExtensionParts::new(extension.singleton(), canonical_subtags(&normal, extension)))
-                .collect::<Vec<_>>(),
+                .map(|extension| ExtensionParts::new(extension.singleton(), canonical_subtags(&normal, extension))),
         )
-        .private_use(normal.private_use().into_iter().flat_map(|section| section.subtags()).collect::<Vec<_>>());
+        .private_use(normal.private_use().into_iter().flat_map(|section| section.subtags()));
     Ok(parts.write()?)
 }
 

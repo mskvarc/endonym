@@ -124,14 +124,13 @@ fn check_rebuilt(tag: &LanguageTag<&str>, normal: &NormalTag<'_>) {
         .maybe_extlang(normal.extlangs().next())
         .maybe_script(normal.script())
         .maybe_region(normal.region())
-        .variants(normal.variants().collect::<Vec<_>>())
+        .variants(normal.variants())
         .extensions(
             in_order
                 .iter()
-                .map(|(singleton, subtags)| ExtensionParts::new(*singleton, subtags.clone()))
-                .collect::<Vec<_>>(),
+                .map(|(singleton, subtags)| ExtensionParts::new(*singleton, subtags.iter().copied())),
         )
-        .private_use(normal.private_use().into_iter().flat_map(|section| section.subtags()).collect::<Vec<_>>())
+        .private_use(normal.private_use().into_iter().flat_map(|section| section.subtags()))
         .to_tag();
     let structure = tag.check_structure();
     let built = match built {

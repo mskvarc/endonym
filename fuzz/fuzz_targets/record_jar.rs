@@ -122,14 +122,7 @@ fn first_subtags_tag(registry: &OwnedRegistry) -> Option<LanguageTag> {
     TagParts::new(language.subtags().first())
         .maybe_script(registry.scripts().first().map(|record| record.subtags().first()))
         .maybe_region(registry.regions().first().map(|record| record.subtags().first()))
-        .variants(
-            registry
-                .variants()
-                .first()
-                .map(|record| record.subtags().first())
-                .into_iter()
-                .collect::<Vec<_>>(),
-        )
+        .variants(registry.variants().first().map(|record| record.subtags().first()))
         .to_tag()
         .ok()
 }

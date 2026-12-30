@@ -87,3 +87,23 @@ fn a_built_tag_equals_the_parse_of_its_text_in_canonical_case() -> anyhow::Resul
     assert_eq!(tag.as_normal().map(|normal| normal.extlangs().len()), Some(1));
     Ok(())
 }
+
+/// Every part an accessor of a tag gives passes into the builder as the iterator it is.
+#[test]
+fn the_parts_of_a_tag_pass_from_its_accessors_into_the_builder() -> anyhow::Result<()> {
+    let tag = LanguageTag::parse("sl-Latn-IT-rozaj-biske-a-bbb-u-co-phonebk-x-dialect-b")?;
+    let normal = tag.as_normal().ok_or_else(|| anyhow::anyhow!("{tag} is a normal tag"))?;
+    let built = TagParts::new(normal.language())
+        .maybe_script(normal.script())
+        .maybe_region(normal.region())
+        .variants(normal.variants())
+        .extensions(
+            normal
+                .extensions()
+                .map(|extension| ExtensionParts::new(extension.singleton(), extension.subtags())),
+        )
+        .private_use(normal.private_use().into_iter().flat_map(|section| section.subtags()))
+        .to_tag()?;
+    assert_eq!(built.as_str(), tag.as_str());
+    Ok(())
+}
