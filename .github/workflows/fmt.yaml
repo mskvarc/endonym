@@ -24,5 +24,6 @@ jobs:
       - name: Install nightly rustfmt
         run: rustup toolchain install nightly --profile minimal --component rustfmt
       - run: cargo +nightly fmt --all --check
-      # The fuzz targets form a cargo workspace of their own, which `--all` does not reach.
+      # The fuzz targets and the axum example are cargo workspaces of their own, which `--all` does not reach.
       - run: cargo +nightly fmt --all --check --manifest-path fuzz/Cargo.toml
+      - run: cargo +nightly fmt --all --check --manifest-path crates/endonym/examples/axum/Cargo.toml

@@ -2,7 +2,7 @@ name: registry
 
 # Compares the registry IANA publishes with the bundled copy every week, and opens a draft pull request that bundles a
 # newer one with the tables generated from it. The File-Date the docs and tests name, the record counts the tests pin
-# and any change the new records call for are left to the maintainer, as docs/registry-updates.md describes. A pull
+# and any change the new records call for are left to the maintainer, as CONTRIBUTING.md describes. A pull
 # request opened with the workflow's token starts no workflow, so its checks run once the maintainer pushes to it.
 on:
   schedule:
@@ -156,7 +156,7 @@ jobs:
             added_field Deprecated ''
             added_field Preferred-Value ''
             added_field Prefix ''
-            printf '\n## Left to do, as docs/registry-updates.md describes\n\n'
+            printf '\n## Left to do, as CONTRIBUTING.md describes\n\n'
             printf -- '- [ ] Review the new and deprecated records, the new preferred values and the new Prefix fields. A new kind of value can call for a change to canonical form or advice, released as a change of its own.\n'
             printf -- '- [ ] Replace the File-Date %s wherever the docs, tests and benchmarks name the bundled registry, and update the record counts the tests pin.\n' "${BUNDLED_FILE_DATE}"
             printf -- '- [ ] Run every check of CONTRIBUTING.md.\n\n'

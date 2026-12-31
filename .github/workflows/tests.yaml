@@ -35,3 +35,25 @@ jobs:
       - run: cargo test --package endonym --no-default-features --features bundled-registry,macros,serde --lib --tests --locked
       # No features, the build every caller starts from; its doc tests catch an example outside a feature that uses one.
       - run: cargo test --package endonym --no-default-features --locked
+      # `cargo test` only builds the examples. They check their results with assertions, so they have to run.
+      - name: Run the examples
+        run: |
+          for example in crates/endonym/examples/*.rs; do
+            cargo run --package endonym --all-features --locked --example "$(basename "$example" .rs)"
+          done
+
+  # The axum example is a cargo workspace of its own under a copy of the workspace lints, as the fuzz targets are.
+  axum:
+    name: cargo clippy and test the axum example
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Install pinned toolchain
+        run: rustup toolchain install --profile minimal
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: crates/endonym/examples/axum
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: cargo clippy --manifest-path crates/endonym/examples/axum/Cargo.toml --all-targets --locked -- -D warnings
+      - run: cargo test --manifest-path crates/endonym/examples/axum/Cargo.toml --locked

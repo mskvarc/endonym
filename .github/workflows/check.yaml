@@ -26,6 +26,7 @@ jobs:
         with:
           save-if: false
       - run: cargo test --workspace --all-features --locked
+      - run: cargo test --manifest-path crates/endonym/examples/axum/Cargo.toml --locked
       - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
       - run: cargo doc --workspace --no-deps --all-features --locked
         env:
