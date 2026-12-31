@@ -8,7 +8,7 @@ use endonym_registry_generator::REGISTRY;
 
 #[test]
 fn the_file_date_is_2026_11_30() {
-    assert_eq!(BundledRegistry.file_date().to_string(), "2026-11-30");
+    assert_eq!(BundledRegistry.file_date().to_string(), "2026-12-29");
 }
 
 #[test]
@@ -23,7 +23,7 @@ fn each_type_holds_the_records_of_the_registry_file() {
             registry.variants().len(),
             registry.whole_tags().len(),
         ],
-        [8278, 259, 225, 305, 141, 93]
+        [8278, 259, 225, 305, 143, 93]
     );
 }
 

@@ -33,7 +33,7 @@ fn a_record_gives_the_dates_it_was_added_and_deprecated() -> anyhow::Result<()> 
         .script("Latn".parse()?)
         .ok_or_else(|| anyhow::anyhow!("Latn is a registered script"))?;
     assert_eq!((ymd(script.added()), script.deprecated().map(ymd)), ((2005, 10, 16), None));
-    assert_eq!(ymd(BundledRegistry.file_date()), (2026, 11, 30));
+    assert_eq!(ymd(BundledRegistry.file_date()), (2026, 12, 29));
     Ok(())
 }
 

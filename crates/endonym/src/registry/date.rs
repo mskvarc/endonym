@@ -11,8 +11,8 @@ use endonym_grammar::record_jar::FullDate;
 /// use endonym::registry::{BundledRegistry, SubtagRegistry};
 ///
 /// let date = BundledRegistry.file_date();
-/// assert_eq!((date.year(), date.month(), date.day()), (2026, 11, 30));
-/// assert_eq!(date.to_string(), "2026-11-30");
+/// assert_eq!((date.year(), date.month(), date.day()), (2026, 12, 29));
+/// assert_eq!(date.to_string(), "2026-12-29");
 /// # Ok::<(), anyhow::Error>(())
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

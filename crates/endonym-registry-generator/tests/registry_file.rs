@@ -1,4 +1,4 @@
-//! The IANA Language Subtag Registry of File-Date 2026-11-30, the data file the tables are generated from, read through the record-jar grammar.
+//! The IANA Language Subtag Registry of File-Date 2026-12-29, the data file the tables are generated from, read through the record-jar grammar.
 
 use endonym::registry::FieldName;
 use endonym_grammar::record_jar::{FieldSpan, RecordSpan, parse_record_jar};
@@ -24,13 +24,13 @@ fn subtag_record(records: &[RecordSpan<'static>], subtag: &str) -> Option<Record
 }
 
 #[test]
-fn the_registry_is_the_file_date_record_and_9301_records() -> anyhow::Result<()> {
+fn the_registry_is_the_file_date_record_and_9303_records() -> anyhow::Result<()> {
     let records = records()?;
-    assert_eq!(records.len(), 9302);
+    assert_eq!(records.len(), 9304);
     let file_date = records
         .first()
         .map(|record| record.fields().map(|field| (field.name(), field.body().as_str())).collect::<Vec<_>>());
-    assert_eq!(file_date, Some(Vec::from([("File-Date", "2026-11-30")])));
+    assert_eq!(file_date, Some(Vec::from([("File-Date", "2026-12-29")])));
     Ok(())
 }
 
@@ -51,20 +51,20 @@ fn records_of_each_type_count_as_rfc_5646_section_3_1_3_names_them() -> anyhow::
             ("redundant", 67),
             ("region", 305),
             ("script", 225),
-            ("variant", 141),
+            ("variant", 143),
         ])
     );
     Ok(())
 }
 
 #[test]
-fn eighty_four_lines_are_folded() -> anyhow::Result<()> {
+fn eighty_five_lines_are_folded() -> anyhow::Result<()> {
     let folds: usize = records()?
         .iter()
         .flat_map(RecordSpan::fields)
         .map(|field| field.body().as_str().matches('\n').count())
         .sum();
-    assert_eq!(folds, 84);
+    assert_eq!(folds, 85);
     Ok(())
 }
 
@@ -99,7 +99,7 @@ fn every_date_is_a_full_date() -> anyhow::Result<()> {
             dates += 1;
         }
     }
-    assert_eq!(dates, 1 + 9301 + 303);
+    assert_eq!(dates, 1 + 9303 + 303);
     Ok(())
 }
 

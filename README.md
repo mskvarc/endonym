@@ -173,7 +173,7 @@ fn main() -> Result<(), ParseError> {
 
 ### Check a tag against the registry
 
-`parse` only checks how a tag is written, so it accepts `en-UK`. The code for the United Kingdom is `GB`, and `validate` finds such mistakes. `advise` tells you what the standard recommends against in a valid tag, such as an old code. Both need a registry, and the one that the `bundled-registry` feature adds is from 30 November 2026.
+`parse` only checks how a tag is written, so it accepts `en-UK`. The code for the United Kingdom is `GB`, and `validate` finds such mistakes. `advise` tells you what the standard recommends against in a valid tag, such as an old code. Both need a registry, and the one that the `bundled-registry` feature adds is from 29 December 2026.
 
 ```rust
 use endonym::{
@@ -329,7 +329,7 @@ These crates also read the tags of RFC 5646. The versions are [`langtag`](https:
 | The text `EN-gb` | kept, or `en-GB` with `canonical_case` | kept | kept, or `en-GB` with `parse_and_normalize` | becomes `en-GB` |
 | `==` ignores the case | yes | yes | no | yes |
 | An error names | the byte and the reason | the text | the reason | the reason |
-| Registry | November 2026, or one that you load | none | none | 2021 |
+| Registry | December 2026, or one that you load | none | none | 2021 |
 | Canonical form of `iw` | `he` | none | none | `he` |
 | Matching | filtering and lookup with a list of ranges | none | none | one range with one tag |
 | Extensions `u` and `t` | read by their own rules | as text | as text | as text |

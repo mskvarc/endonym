@@ -226,7 +226,7 @@ mod tests {
         let file = file_date(BundledRegistry.file_date())?;
         assert!(
             file.contents()
-                .ends_with("pub(crate) const FILE_DATE: Date = Date::from_checked(2026, 11, 30);\n")
+                .ends_with("pub(crate) const FILE_DATE: Date = Date::from_checked(2026, 12, 29);\n")
         );
         Ok(())
     }

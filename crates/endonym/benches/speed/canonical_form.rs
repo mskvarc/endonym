@@ -1,6 +1,6 @@
 //! The canonical form of RFC 5646 section 4.5, against each crate's own registry.
 //!
-//! `language-tags` 0.3.2 bundles the registry of its 2021 release, `endonym` that of File-Date 2026-11-30; both replace whole redundant and grandfathered tags and deprecated subtags.
+//! `language-tags` 0.3.2 bundles the registry of its 2021 release, `endonym` that of File-Date 2026-12-29; both replace whole redundant and grandfathered tags and deprecated subtags.
 
 use crate::{registry_corpus::registry_corpus, throughput::elements};
 use criterion::Criterion;

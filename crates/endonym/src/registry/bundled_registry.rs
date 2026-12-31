@@ -31,7 +31,7 @@ use crate::registry::{
 /// };
 ///
 /// let registry = BundledRegistry;
-/// assert_eq!(registry.file_date().to_string(), "2026-11-30");
+/// assert_eq!(registry.file_date().to_string(), "2026-12-29");
 /// assert!(validate(&registry, &LanguageTag::parse("zh-yue-HK")?).is_ok());
 /// # Ok::<(), anyhow::Error>(())
 /// ```
@@ -91,7 +91,7 @@ mod tests {
             assert_eq!(tag.layout(), parse_language_tag(tag.as_str())?, "{tag}");
             checked += 1;
         }
-        assert_eq!(checked, 259 + 190 + 93 + 46);
+        assert_eq!(checked, 259 + 192 + 93 + 46);
         Ok(())
     }
 }

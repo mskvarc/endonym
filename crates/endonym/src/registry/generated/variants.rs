@@ -1,4 +1,4 @@
-//! The variant records of the bundled registry, generated from the IANA Language Subtag Registry of File-Date 2026-11-30. Regenerate the file instead of editing it.
+//! The variant records of the bundled registry, generated from the IANA Language Subtag Registry of File-Date 2026-12-29. Regenerate the file instead of editing it.
 
 use crate::{registry::{VariantRecord, table_row::tag}, tag::{LanguageTag, TagKind}};
 
@@ -215,6 +215,11 @@ static PREFIXES_AUVERN: [LanguageTag; 1] = [
     tag(("oc", TagKind::Normal, [2, 2, 2, 2, 2, 2])),
 ];
 
+/// The prefixes of the variant `barese`.
+static PREFIXES_BARESE: [LanguageTag; 1] = [
+    tag(("nap", TagKind::Normal, [3, 3, 3, 3, 3, 3])),
+];
+
 /// The prefixes of the variant `bcizbl`.
 static PREFIXES_BCIZBL: [LanguageTag; 1] = [
     tag(("zbl", TagKind::Normal, [3, 3, 3, 3, 3, 3])),
@@ -273,6 +278,11 @@ static PREFIXES_NDYUKA: [LanguageTag; 1] = [
 /// The prefixes of the variant `nicard`.
 static PREFIXES_NICARD: [LanguageTag; 1] = [
     tag(("oc", TagKind::Normal, [2, 2, 2, 2, 2, 2])),
+];
+
+/// The prefixes of the variant `oecher`.
+static PREFIXES_OECHER: [LanguageTag; 1] = [
+    tag(("ksh", TagKind::Normal, [3, 3, 3, 3, 3, 3])),
 ];
 
 /// The prefixes of the variant `pamaka`.
@@ -729,7 +739,7 @@ static PREFIXES_XSISTEMO: [LanguageTag; 1] = [
 ];
 
 /// The variant records of the bundled registry, in lookup order.
-pub(crate) static VARIANTS: [VariantRecord; 141] = [
+pub(crate) static VARIANTS: [VariantRecord; 143] = [
     VariantRecord::from_row((("1901", None), ((2005, 10, 16), None, "Traditional German orthography\n", ""), None, &PREFIXES_1901)),
     VariantRecord::from_row((("1994", None), ((2007, 7, 28), None, "Standardized Resian orthography\n", "For standardized Resian an orthography was published in 1994.\n"), None, &PREFIXES_1994)),
     VariantRecord::from_row((("1995", None), ((2026, 11, 18), None, "Uzbek Latin orthography of 1995\n", "Uzbek Latin orthography with the digraphs sh and ch and the letters oʻ and gʻ\n"), None, &PREFIXES_1995)),
@@ -771,6 +781,7 @@ pub(crate) static VARIANTS: [VariantRecord; 141] = [
     VariantRecord::from_row((("aranes", None), ((2018, 4, 22), None, "Aranese\n", "Occitan variant spoken in the Val d'Aran\n"), None, &PREFIXES_ARANES)),
     VariantRecord::from_row((("asante", None), ((2017, 6, 5), None, "Asante Twi\nAshanti Twi\n", ""), None, &PREFIXES_ASANTE)),
     VariantRecord::from_row((("auvern", None), ((2018, 4, 22), None, "Auvergnat\n", "Occitan variant spoken in Auvergne\n"), None, &PREFIXES_AUVERN)),
+    VariantRecord::from_row((("barese", None), ((2026, 12, 19), None, "Barese dialect of Bari\n", ""), None, &PREFIXES_BARESE)),
     VariantRecord::from_row((("bcizbl", None), ((2023, 5, 11), None, "BCI Blissymbolics\n", "Name given to the variety of Blissymbolics curated by Blissymbolics Communication International\n"), None, &PREFIXES_BCIZBL)),
     VariantRecord::from_row((("cisaup", None), ((2018, 4, 22), None, "Cisalpine\n", "Occitan variant spoken in northwestern Italy\n"), None, &PREFIXES_CISAUP)),
     VariantRecord::from_row((("creiss", None), ((2018, 4, 22), None, "Occitan variants of the Croissant area\n", ""), None, &PREFIXES_CREISS)),
@@ -784,6 +795,7 @@ pub(crate) static VARIANTS: [VariantRecord; 141] = [
     VariantRecord::from_row((("heploc", None), ((2009, 10, 1), Some((2010, 2, 7)), "Hepburn romanization, Library of Congress method\n", "Preferred tag is ja-Latn-alalc97\n"), Some("alalc97"), &PREFIXES_HEPLOC)),
     VariantRecord::from_row((("ndyuka", None), ((2009, 9, 5), None, "Ndyuka dialect\nAukan dialect\n", "Ndyuka dialect of the \"Busi Nenge Tongo\" English-based Creole continuum in Eastern Suriname and Western French Guiana\n"), None, &PREFIXES_NDYUKA)),
     VariantRecord::from_row((("nicard", None), ((2018, 4, 22), None, "Niçard\n", "Occitan variant spoken in Nice\n"), None, &PREFIXES_NICARD)),
+    VariantRecord::from_row((("oecher", None), ((2026, 12, 24), None, "Aachen dialect\nÖcher Platt\n", "Ripuarian dialect spoken in and around the city of Aachen, Germany.\n"), None, &PREFIXES_OECHER)),
     VariantRecord::from_row((("pamaka", None), ((2009, 9, 5), None, "Pamaka dialect\n", "Pamaka dialect of the \"Busi Nenge Tongo\" English-based Creole continuum in Eastern Suriname and Western French Guiana\n"), None, &PREFIXES_PAMAKA)),
     VariantRecord::from_row((("pinyin", None), ((2008, 10, 14), None, "Pinyin romanization\n", ""), None, &PREFIXES_PINYIN)),
     VariantRecord::from_row((("saigon", None), ((2025, 3, 10), None, "The Sài Gòn variant of Vietnamese\n", ""), None, &PREFIXES_SAIGON)),

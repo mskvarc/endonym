@@ -104,7 +104,7 @@
 //! # Features
 //!
 //! - `registry`: the `registry` namespace, with a reader for a registry text, the records it loads, and validity, advice and the canonical and extlang forms against any registry. Its records carry dates but no free text.
-//! - `bundled-registry`: the registry of File-Date 2026-11-30 compiled into the crate as static tables, `BundledRegistry`; implies `registry`.
+//! - `bundled-registry`: the registry of File-Date 2026-12-29 compiled into the crate as static tables, `BundledRegistry`; implies `registry`.
 //! - `registry-descriptions`: the descriptions and comments of the registry's records too, which make up most of its tables; implies `registry`.
 //! - `macros`: the macros above.
 //! - `serde`: a tag or a range serialises as its text and deserialises through the parser, and a subtag value likewise, in the case RFC 5646 section 2.1.1 recommends. A field of type `LanguageTag<&'a str>` borrows from the input with `#[serde(borrow)]`, which a deserializer allows only for text without escapes; the default storage takes any text.

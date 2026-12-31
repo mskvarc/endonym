@@ -1,4 +1,4 @@
-//! The bundled tables of the IANA Language Subtag Registry of File-Date 2026-11-30, validity, advice and the canonical and extlang forms against them, and small registries loaded from their text.
+//! The bundled tables of the IANA Language Subtag Registry of File-Date 2026-12-29, validity, advice and the canonical and extlang forms against them, and small registries loaded from their text.
 
 #[cfg(test)]
 mod advice;

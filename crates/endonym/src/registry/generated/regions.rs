@@ -1,4 +1,4 @@
-//! The region records of the bundled registry, generated from the IANA Language Subtag Registry of File-Date 2026-11-30. Regenerate the file instead of editing it.
+//! The region records of the bundled registry, generated from the IANA Language Subtag Registry of File-Date 2026-12-29. Regenerate the file instead of editing it.
 
 use crate::registry::RegionRecord;
 

@@ -14,11 +14,11 @@
 //! - [`SubtagRegistry`]: the records of a registry, listed by type and looked up by subtag or tag.
 #![cfg_attr(
     feature = "bundled-registry",
-    doc = "- [`BundledRegistry`](struct@BundledRegistry): the registry of File-Date 2026-11-30, as static tables, with the `bundled-registry` feature."
+    doc = "- [`BundledRegistry`](struct@BundledRegistry): the registry of File-Date 2026-12-29, as static tables, with the `bundled-registry` feature."
 )]
 #![cfg_attr(
     not(feature = "bundled-registry"),
-    doc = "- `BundledRegistry`: the registry of File-Date 2026-11-30, as static tables, with the `bundled-registry` feature."
+    doc = "- `BundledRegistry`: the registry of File-Date 2026-12-29, as static tables, with the `bundled-registry` feature."
 )]
 //! - [`OwnedRegistry`]: a registry loaded from its text, failing with a [`LoadError`] that names the [`FieldName`] of a defect, or a record-jar [`ParseError`] of a [`ParseErrorKind`].
 //!

@@ -23,7 +23,7 @@ use crate::{
 /// use endonym::registry::{BundledRegistry, SubtagRegistry};
 ///
 /// let registry = BundledRegistry;
-/// assert_eq!(registry.file_date().to_string(), "2026-11-30");
+/// assert_eq!(registry.file_date().to_string(), "2026-12-29");
 /// assert!(registry.region("DE".parse()?).is_some());
 /// assert!(registry.region("AB".parse()?).is_none());
 /// # Ok::<(), anyhow::Error>(())
