@@ -1,5 +1,42 @@
 # Changelog
 
+## [0.3.0](https://github.com/mskvarc/endonym/compare/v0.2.0...v0.3.0) - 2026-12-31
+
+### Highlights
+
+The registry in `bundled-registry` is now the one of 29 December 2026. A tag or a range can change its storage without being parsed again, for example from a borrowed `&str` to an `Arc<str>`, with `into_storage`. Advice on a subtag now says at which byte the subtag starts.
+
+There are also eight example programs, a service for `axum`, and a page on how `endonym` follows its standards.
+
+### Upgrade notes
+
+- The variants of `Advice` that name a subtag have a new field `offset`. If you match on their fields, add `offset` or `..` to the pattern.
+- `LanguageTag::uniqueness()` and `SubtagUniqueness` are gone. Call `check_structure()`, which also tells you what is repeated and where.
+- `ExtensionParts::new` and the methods `variants`, `extensions` and `private_use` of `TagParts` take any iterator. Arrays and `Vec`s work as before. For a slice, pass `slice.iter().copied()`, or `slice.iter().cloned()` for `extensions`.
+- `validate` now accepts the new subtags `barese` and `oecher`, as in `nap-barese` and `ksh-oecher`. No canonical form has changed.
+
+### Changes
+
+#### ⚠️ Breaking changes
+
+- **build:** take any iterator of parts
+- **tag:** drop uniqueness from the public API
+- **registry:** give advice on a subtag its offset
+
+#### 🚀 Features
+
+- convert tags and ranges between storages with into_storage
+
+#### 📚 Documentation
+
+- rewrite the readmes and add a standards page and examples
+- record that canonical form keeps a true type
+
+#### 🧹 Chores
+
+- **registry:** bundle the language subtag registry of 2026-12-29
+- update dependencies
+
 ## [0.2.0](https://github.com/mskvarc/endonym/compare/v0.1.0...v0.2.0) - 2026-12-23
 
 ### Highlights
